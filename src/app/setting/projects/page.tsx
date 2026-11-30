@@ -24,7 +24,7 @@ import {
 import Editor from '@/components/Editor';
 import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
 import { projects as staticProjects } from '@/data/projects';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
 import { cn, purgeSystemCache } from '@/lib/utils';
 import DeleteModal from '@/components/Admin/DeleteModal';
@@ -215,9 +215,7 @@ function AdminProjectsContent() {
       const compressedFile = await compressToWebP(file);
       const fileExt = compressedFile.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
-      const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-      if (error) throw error;
-      const cleanProxyUrl = `/api/assets/${fileName}`;
+      const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
       
       if (isGallery) {
         setGallery(prev => [...prev, { url: cleanProxyUrl, type: 'image', caption: '' }]);
@@ -382,9 +380,7 @@ function AdminProjectsContent() {
                               const compressedFile = await compressToWebP(file);
                               const fileExt = compressedFile.name.split('.').pop();
                               const fileName = `${Math.random()}.${fileExt}`;
-                              const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-                              if (error) throw error;
-                              const cleanProxyUrl = `/api/assets/${fileName}`;
+                              const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
                               setFormData({...formData, imageUrl: cleanProxyUrl});
                             } catch (err: any) { alert('Upload failed: ' + err.message); }
                             finally { setIsUploading(false); }
@@ -420,9 +416,7 @@ function AdminProjectsContent() {
                              try {
                                const fileExt = file.name.split('.').pop();
                                const fileName = `${Math.random()}.${fileExt}`;
-                               const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, file);
-                               if (error) throw error;
-                               const cleanProxyUrl = `/api/assets/${fileName}`;
+                               const cleanProxyUrl = await uploadPortfolioAsset(fileName, file);
                                setFormData({...formData, imageUrl: cleanProxyUrl});
                              } catch (err: any) { alert('Upload failed: ' + err.message); }
                              finally { setIsUploading(false); }
@@ -515,9 +509,7 @@ function AdminProjectsContent() {
                                 try {
                                   const fileExt = file.name.split('.').pop();
                                   const fileName = `magazine-${Math.random()}.${fileExt}`;
-                                  const { error } = await supabase.storage.from('portfolio-assets').upload(fileName, file);
-                                  if (error) throw error;
-                                  const cleanProxyUrl = `/api/assets/${fileName}`;
+                                  const cleanProxyUrl = await uploadPortfolioAsset(fileName, file);
                                   setFormData({...formData, demoUrl: cleanProxyUrl});
                                   alert('PDF Magazine uploaded successfully!');
                                 } catch (err: any) { 

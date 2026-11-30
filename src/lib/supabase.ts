@@ -26,6 +26,25 @@ export const createClient = () => {
 export const supabase = createClient();
 
 /**
+ * Uploads a File/Blob to the portfolio-assets storage bucket using FormData
+ * (required by the api.dri4n.com storage endpoint) and returns the proxy URL.
+ */
+export async function uploadPortfolioAsset(
+  filePath: string,
+  file: File | Blob
+): Promise<string> {
+  const formData = new FormData();
+  formData.append('file', file);
+
+  const { error } = await supabase.storage
+    .from('portfolio-assets')
+    .upload(filePath, formData, { upsert: true });
+
+  if (error) throw error;
+  return `/api/assets/${filePath}`;
+}
+
+/**
  * Direct lightweight REST fetch for Server Components, Sitemap, and Route Handlers.
  * Avoids browser-only cookie/auth headers and PostgREST custom Accept headers.
  */

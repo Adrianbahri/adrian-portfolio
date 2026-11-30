@@ -13,7 +13,7 @@ import {
   Loader2
 } from 'lucide-react';
 import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
 import { cn, purgeSystemCache } from '@/lib/utils';
 import DeleteModal from '@/components/Admin/DeleteModal';
@@ -127,9 +127,7 @@ export default function AdminExperience() {
                const compressedFile = await compressToWebP(file);
                const fileExt = compressedFile.name.split('.').pop();
                const fileName = `${Math.random()}.${fileExt}`;
-               const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-               if (error) throw error;
-               const cleanProxyUrl = `/api/assets/${fileName}`;
+               const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
                setFormData(prev => ({ ...prev, description: prev.description + `<img src="${cleanProxyUrl}" alt="Experience Image" />` }));
             } catch (err: any) { alert(err.message); }
           };
@@ -212,9 +210,7 @@ export default function AdminExperience() {
                                const compressedFile = await compressToWebP(file);
                                const fileExt = compressedFile.name.split('.').pop();
                                const fileName = `${Math.random()}.${fileExt}`;
-                               const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-                               if (error) throw error;
-                               const cleanProxyUrl = `/api/assets/${fileName}`;
+                               const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
                                setFormData(prev => ({ ...prev, logo_url: cleanProxyUrl }));
                             } catch (err: any) { alert(err.message); }
                           };

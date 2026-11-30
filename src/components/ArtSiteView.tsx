@@ -13,6 +13,7 @@ import {
 import { supabase } from '@/lib/supabase';
 import { MOCK_PHOTO_STORIES, parseGalleryMeta } from '@/lib/galleryMeta';
 import {
+  getMediaCropStyle,
   isVideoMediaUrl,
   parseMediaShowcase,
   parseOrgBranding,
@@ -1287,25 +1288,29 @@ export default function ArtSiteView({
                 style={{ backgroundColor: palette.surface }}
               >
                 {activeMediaUrl ? (
-                  activeMediaIsVideo ? (
-                    <video
-                      key={activeMediaUrl}
-                      src={activeMediaUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <img
-                      src={activeMediaUrl}
-                      alt={`${platformData.title} ${platformData.label}`}
-                      className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                  )
+                  <div className="absolute inset-0 h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+                    {activeMediaIsVideo ? (
+                      <video
+                        key={activeMediaUrl}
+                        src={activeMediaUrl}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        style={getMediaCropStyle(platformData.mediaCrop)}
+                        className="absolute inset-0 block h-full w-full object-cover"
+                      />
+                    ) : (
+                      <img
+                        src={activeMediaUrl}
+                        alt={`${platformData.title} ${platformData.label}`}
+                        style={getMediaCropStyle(platformData.mediaCrop)}
+                        className="absolute inset-0 block h-full w-full object-cover"
+                      />
+                    )}
+                  </div>
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
+                  <div className="absolute inset-0 flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
                     No media
                   </div>
                 )}
@@ -1314,114 +1319,195 @@ export default function ArtSiteView({
           </div>
         </section>
 
-        {/* ROW 03: ORGANIZATION INSTAGRAM BRANDING (ARJUNA UH / KKNT ASSAMATURU — 3-COLUMN DIAGONAL SWISS SPLIT) */}
-        <section
-          id="brand-identity"
-          aria-labelledby="row-03-branding-heading"
-          data-art-reveal
-          onMouseEnter={() => setOrgPaused(true)}
-          onMouseLeave={() => setOrgPaused(false)}
-          className="art-reveal mt-28 w-full px-5 sm:px-8 lg:px-10"
-        >
-          <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-8">
-            {/* Top-Left Column: Account Handle & Overview (Updates per Active Org) */}
-            <div
-              key={`org-text-${activeOrg}`}
-              className="flex max-w-[320px] flex-col animate-in fade-in duration-300 lg:col-span-4 lg:self-start lg:pt-8"
+        {/* ROW 03: ORGANIZATION INSTAGRAM BRANDING (ARJUNA UH / KKNT ASSAMATURU — 3-COLUMN DIAGONAL SWISS SPLIT + INWARD DESIGN MARQUEES) */}
+        {(() => {
+          const rawPreviews = (activeOrgData.designPreviews || []).filter(
+            (u): u is string => typeof u === 'string' && u.trim().length > 0
+          );
+          const buildLoop = (source: string[]) => {
+            if (source.length === 0) return [];
+            const base: string[] = [];
+            while (base.length < 4) {
+              base.push(...source);
+            }
+            return [...base, ...base];
+          };
+          const mid = Math.ceil(rawPreviews.length / 2);
+          const leftLoop = buildLoop(
+            rawPreviews.length > 1 ? rawPreviews.slice(0, mid) : rawPreviews
+          );
+          const rightLoop = buildLoop(
+            rawPreviews.length > 1 ? rawPreviews.slice(mid) : rawPreviews
+          );
+
+          return (
+            <section
+              id="brand-identity"
+              aria-labelledby="row-03-branding-heading"
+              data-art-reveal
+              onMouseEnter={() => setOrgPaused(true)}
+              onMouseLeave={() => setOrgPaused(false)}
+              className="art-reveal mt-28 w-full px-5 sm:px-8 lg:px-10"
             >
-              <h2
-                id="row-03-branding-heading"
-                className="font-sans text-[16px] font-normal tracking-[-0.01em]"
-                style={{ color: palette.ink }}
-              >
-                {activeOrgData.handle}
-              </h2>
-
-              <p
-                className="mt-3 font-sans text-[15px] leading-[1.55] tracking-[-0.01em]"
-                style={{ color: palette.inkSoft }}
-              >
-                {activeOrgData.leftDescription}
-              </p>
-            </div>
-
-            {/* Center Column: Minimal Switcher Tabs + Tall Sharp 0px Portrait Media Frame */}
-            <div className="flex w-full flex-col items-center lg:col-span-4">
-              <div
-                role="tablist"
-                aria-label="Select organization account"
-                className="mb-3 flex items-center justify-center gap-5 font-sans text-[14px] tracking-[-0.01em]"
-              >
-                {(['arjuna', 'kknt'] as OrgBrandingKey[]).map((key) => {
-                  const isSelected = activeOrg === key;
-                  return (
-                    <button
-                      key={key}
-                      type="button"
-                      role="tab"
-                      aria-selected={isSelected}
-                      onClick={() => setActiveOrg(key)}
-                      className="cursor-pointer transition-opacity hover:opacity-80"
-                      style={{
-                        color: isSelected ? palette.ink : palette.inkMuted,
-                        fontWeight: isSelected ? 600 : 400,
-                      }}
+              <div className="grid w-full grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-8">
+                {/* Left Column: Account Handle & Overview (Top) + Left-to-Center Looping Design Preview Strip (Bottom) */}
+                <div
+                  key={`org-text-${activeOrg}`}
+                  className="flex flex-col justify-between gap-8 animate-in fade-in duration-300 lg:col-span-4 lg:pt-8"
+                >
+                  <div className="max-w-[340px]">
+                    <h2
+                      id="row-03-branding-heading"
+                      className="font-sans text-[16px] font-normal tracking-[-0.01em]"
+                      style={{ color: palette.ink }}
                     >
-                      {orgBranding.accounts[key].tabLabel}
-                    </button>
-                  );
-                })}
-              </div>
+                      {activeOrgData.handle}
+                    </h2>
 
-              <a
-                key={`org-media-${activeOrg}`}
-                href={activeOrgData.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${activeOrgData.handle} on Instagram`}
-                className="group relative block aspect-[3/4] max-h-[68vh] w-full max-w-[340px] overflow-hidden rounded-none animate-in fade-in duration-300"
-                style={{ backgroundColor: palette.surface }}
-              >
-                {activeOrgData.mediaUrl ? (
-                  orgMediaIsVideo ? (
-                    <video
-                      key={activeOrgData.mediaUrl}
-                      src={activeOrgData.mediaUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <img
-                      src={activeOrgData.mediaUrl}
-                      alt={`${activeOrgData.handle} Instagram branding`}
-                      className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
-                    />
-                  )
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
-                    No media
+                    <p
+                      className="mt-3 font-sans text-[15px] leading-[1.55] tracking-[-0.01em]"
+                      style={{ color: palette.inkSoft }}
+                    >
+                      {activeOrgData.leftDescription}
+                    </p>
                   </div>
-                )}
-              </a>
-            </div>
 
-            {/* Bottom-Right Column: Branding Philosophy Statement (Per-account or shared fallback) */}
-            <div
-              key={`org-right-${activeOrg}`}
-              className="flex max-w-[340px] flex-col animate-in fade-in duration-300 lg:col-span-4 lg:ml-auto lg:self-end lg:pb-12"
-            >
-              <p
-                className="font-sans text-[15px] leading-[1.55] tracking-[-0.01em]"
-                style={{ color: palette.inkSoft }}
-              >
-                {activeOrgData.rightStatement || orgBranding.rightStatement}
-              </p>
-            </div>
-          </div>
-        </section>
+                  {leftLoop.length > 0 && (
+                    <div
+                      aria-label={`${activeOrgData.handle} design previews left`}
+                      className="art-marquee-viewport w-full pb-1"
+                    >
+                      <div className="art-marquee-track-left">
+                        {leftLoop.map((url, idx) => (
+                          <div
+                            key={`left-preview-${idx}`}
+                            className="mr-2.5 aspect-[4/5] w-[104px] sm:w-[116px] shrink-0 overflow-hidden rounded-none"
+                            style={{ backgroundColor: palette.surface }}
+                          >
+                            <img
+                              src={url}
+                              alt={`${activeOrgData.handle} design preview`}
+                              loading="lazy"
+                              className="block h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Center Column: Minimal Switcher Tabs + Tall Sharp 0px Portrait Media Frame */}
+                <div className="flex w-full flex-col items-center lg:col-span-4">
+                  <div
+                    role="tablist"
+                    aria-label="Select organization account"
+                    className="mb-3 flex items-center justify-center gap-5 font-sans text-[14px] tracking-[-0.01em]"
+                  >
+                    {(['arjuna', 'kknt'] as OrgBrandingKey[]).map((key) => {
+                      const isSelected = activeOrg === key;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          role="tab"
+                          aria-selected={isSelected}
+                          onClick={() => setActiveOrg(key)}
+                          className="cursor-pointer transition-opacity hover:opacity-80"
+                          style={{
+                            color: isSelected ? palette.ink : palette.inkMuted,
+                            fontWeight: isSelected ? 600 : 400,
+                          }}
+                        >
+                          {orgBranding.accounts[key].tabLabel}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <a
+                    key={`org-media-${activeOrg}`}
+                    href={activeOrgData.instagramUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Open ${activeOrgData.handle} on Instagram`}
+                    className="group relative block aspect-[3/4] max-h-[68vh] w-full max-w-[340px] overflow-hidden rounded-none animate-in fade-in duration-300"
+                    style={{ backgroundColor: palette.surface }}
+                  >
+                    {activeOrgData.mediaUrl ? (
+                      <div className="absolute inset-0 h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]">
+                        {orgMediaIsVideo ? (
+                          <video
+                            key={activeOrgData.mediaUrl}
+                            src={activeOrgData.mediaUrl}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            style={getMediaCropStyle(activeOrgData.mediaCrop)}
+                            className="absolute inset-0 block h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={activeOrgData.mediaUrl}
+                            alt={`${activeOrgData.handle} Instagram branding`}
+                            style={getMediaCropStyle(activeOrgData.mediaCrop)}
+                            className="absolute inset-0 block h-full w-full object-cover"
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
+                        No media
+                      </div>
+                    )}
+                  </a>
+                </div>
+
+                {/* Right Column: Right-to-Center Looping Design Preview Strip (Top) + Branding Philosophy Statement (Bottom) */}
+                <div
+                  key={`org-right-${activeOrg}`}
+                  className="flex flex-col justify-between gap-8 animate-in fade-in duration-300 lg:col-span-4 lg:pt-8"
+                >
+                  {rightLoop.length > 0 ? (
+                    <div
+                      aria-label={`${activeOrgData.handle} design previews right`}
+                      className="art-marquee-viewport w-full"
+                    >
+                      <div className="art-marquee-track-right">
+                        {rightLoop.map((url, idx) => (
+                          <div
+                            key={`right-preview-${idx}`}
+                            className="mr-2.5 aspect-[4/5] w-[104px] sm:w-[116px] shrink-0 overflow-hidden rounded-none"
+                            style={{ backgroundColor: palette.surface }}
+                          >
+                            <img
+                              src={url}
+                              alt={`${activeOrgData.handle} design preview`}
+                              loading="lazy"
+                              className="block h-full w-full object-cover"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="hidden lg:block" />
+                  )}
+
+                  <div className="max-w-[340px] lg:ml-auto lg:pb-8">
+                    <p
+                      className="font-sans text-[15px] leading-[1.55] tracking-[-0.01em]"
+                      style={{ color: palette.inkSoft }}
+                    >
+                      {activeOrgData.rightStatement || orgBranding.rightStatement}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </section>
+          );
+        })()}
 
         {/* ROW 04: IDENTITAS UNHAS (VIDEOS DUAL-SCREEN / DESIGN 4:5 GRID / DOCUMENTER 16:9 YOUTUBE) */}
         <section

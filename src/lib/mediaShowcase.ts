@@ -1,4 +1,46 @@
+import type { CSSProperties } from 'react';
+
 export type MediaPlatformKey = 'youtube' | 'tiktok';
+
+export interface MediaCropConfig {
+  /** Horizontal focal point in percent (0 = left, 50 = center, 100 = right) */
+  x: number;
+  /** Vertical focal point in percent (0 = top, 50 = center, 100 = bottom) */
+  y: number;
+  /** Zoom scale factor (1 = default cover, up to 2) */
+  zoom: number;
+}
+
+export const DEFAULT_MEDIA_CROP: MediaCropConfig = {
+  x: 50,
+  y: 0,
+  zoom: 1,
+};
+
+export function normalizeMediaCrop(
+  crop?: Partial<MediaCropConfig> | null
+): MediaCropConfig {
+  const clamp = (val: unknown, min: number, max: number, fallback: number) => {
+    const n = typeof val === 'number' && Number.isFinite(val) ? val : fallback;
+    return Math.min(max, Math.max(min, n));
+  };
+  return {
+    x: clamp(crop?.x, 0, 100, DEFAULT_MEDIA_CROP.x),
+    y: clamp(crop?.y, 0, 100, DEFAULT_MEDIA_CROP.y),
+    zoom: clamp(crop?.zoom, 1, 2, DEFAULT_MEDIA_CROP.zoom),
+  };
+}
+
+export function getMediaCropStyle(
+  crop?: Partial<MediaCropConfig> | null
+): CSSProperties {
+  const { x, y, zoom } = normalizeMediaCrop(crop);
+  return {
+    objectPosition: `${x}% ${y}%`,
+    transformOrigin: `${x}% ${y}%`,
+    transform: zoom > 1 ? `scale(${zoom})` : undefined,
+  };
+}
 
 export interface MediaMetricItem {
   label: string;
@@ -24,6 +66,7 @@ export interface MediaPlatformShowcase {
   handle: string;
   channelUrl: string;
   mediaUrl: string;
+  mediaCrop?: MediaCropConfig;
   title: string;
   subtitle: string;
   description: string;
@@ -138,7 +181,10 @@ export interface OrgBrandingAccount {
   leftDescription: string;
   rightStatement?: string;
   mediaUrl: string;
+  mediaCrop?: MediaCropConfig;
   instagramUrl: string;
+  /** Looping design preview strip items (recommended minimum 8: split into left & right inward-flowing marquees) */
+  designPreviews?: string[];
 }
 
 export interface OrgBrandingConfig {

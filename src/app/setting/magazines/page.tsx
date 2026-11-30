@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { 
   Plus, 
   Trash2, 
@@ -302,12 +302,10 @@ export default function AdminMagazines() {
                       try {
                         const fileExt = file.name.split('.').pop();
                         const fileName = `magazine-${Math.random()}.${fileExt}`;
-                        const { error } = await supabase.storage
-                          .from('portfolio-assets')
-                          .upload(`designs/${fileName}`, file);
-                        
-                        if (error) throw error;
-                        const proxyUrl = `/api/assets/designs/${fileName}`;
+                        const proxyUrl = await uploadPortfolioAsset(
+                          `designs/${fileName}`,
+                          file
+                        );
                         setFormData(prev => ({ ...prev, pdfUrl: proxyUrl }));
                         alert('File uploaded successfully!');
                       } catch (err: any) { 

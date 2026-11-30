@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { purgeSystemCache } from '@/lib/utils';
 import {
   DEFAULT_MEDIA_SHOWCASE,
@@ -23,6 +23,7 @@ import {
   Upload,
 } from 'lucide-react';
 import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
+import MediaCropPreview from '@/components/Admin/MediaCropPreview';
 import { IdentitasAdminEditor } from '@/components/Admin/IdentitasAdminEditor';
 import { PrintAdminEditor } from '@/components/Admin/PrintAdminEditor';
 
@@ -97,9 +98,10 @@ export default function AdminSocialGrowthPage() {
   const [activeOrgTab, setActiveOrgTab] = useState<OrgBrandingKey>('arjuna');
   const [uploadingShots, setUploadingShots] = useState(false);
   const [uploadingOrgMedia, setUploadingOrgMedia] = useState(false);
+  const [uploadingDesignPreviews, setUploadingDesignPreviews] = useState(false);
   const [isLibraryOpen, setIsLibraryOpen] = useState(false);
   const [libraryTarget, setLibraryTarget] = useState<
-    'media-prod' | 'org-branding'
+    'media-prod' | 'org-branding' | 'org-design-preview'
   >('media-prod');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -172,12 +174,9 @@ export default function AdminSocialGrowthPage() {
     try {
       const ext = (file.name.split('.').pop() || 'png').toLowerCase();
       const filePath = `growth/${activeTab}-${Date.now()}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from('portfolio-assets')
-        .upload(filePath, file);
-      if (uploadErr) throw uploadErr;
+      const proxyUrl = await uploadPortfolioAsset(filePath, file);
       updatePlatform(activeTab, {
-        mediaUrl: `/api/assets/${filePath}`,
+        mediaUrl: proxyUrl,
       });
     } catch (err: any) {
       alert('Gagal upload media: ' + err.message);
@@ -212,17 +211,42 @@ export default function AdminSocialGrowthPage() {
     try {
       const ext = (file.name.split('.').pop() || 'png').toLowerCase();
       const filePath = `growth/org-${activeOrgTab}-${Date.now()}.${ext}`;
-      const { error: uploadErr } = await supabase.storage
-        .from('portfolio-assets')
-        .upload(filePath, file);
-      if (uploadErr) throw uploadErr;
+      const proxyUrl = await uploadPortfolioAsset(filePath, file);
       updateOrgAccount(activeOrgTab, {
-        mediaUrl: `/api/assets/${filePath}`,
+        mediaUrl: proxyUrl,
       });
     } catch (err: any) {
       alert('Gagal upload media branding: ' + err.message);
     } finally {
       setUploadingOrgMedia(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleUploadOrgDesignPreviews = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    setUploadingDesignPreviews(true);
+    try {
+      const uploadedUrls: string[] = [];
+      for (const file of files) {
+        const ext = (file.name.split('.').pop() || 'png').toLowerCase();
+        const filePath = `growth/org-design-${activeOrgTab}-${Date.now()}-${Math.random()
+          .toString(36)
+          .slice(2, 6)}.${ext}`;
+        const proxyUrl = await uploadPortfolioAsset(filePath, file);
+        uploadedUrls.push(proxyUrl);
+      }
+      const existing = orgBranding.accounts[activeOrgTab].designPreviews || [];
+      updateOrgAccount(activeOrgTab, {
+        designPreviews: [...existing, ...uploadedUrls],
+      });
+    } catch (err: any) {
+      alert('Gagal upload preview desain: ' + err.message);
+    } finally {
+      setUploadingDesignPreviews(false);
       e.target.value = '';
     }
   };
@@ -613,31 +637,15 @@ export default function AdminSocialGrowthPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[150px_1fr]">
-                <div className="aspect-[3/4] w-full overflow-hidden rounded border border-[#262626] bg-[#0e0e0e]">
-                  {active.mediaUrl ? (
-                    isVideoMediaUrl(active.mediaUrl) ? (
-                      <video
-                        src={active.mediaUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={active.mediaUrl}
-                        alt={active.label}
-                        className="h-full w-full object-cover"
-                      />
-                    )
-                  ) : (
-                    <div className="flex h-full items-center justify-center font-mono text-[10px] text-[#666]">
-                      No Media
-                    </div>
-                  )}
-                </div>
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_1fr]">
+                <MediaCropPreview
+                  mediaUrl={active.mediaUrl}
+                  label={active.label}
+                  crop={active.mediaCrop}
+                  onChange={(nextCrop) =>
+                    updatePlatform(activeTab, { mediaCrop: nextCrop })
+                  }
+                />
 
                 <div className="space-y-3">
                   <div>
@@ -761,31 +769,15 @@ export default function AdminSocialGrowthPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[160px_1fr]">
-              <div className="aspect-[3/4] w-full overflow-hidden rounded border border-[#262626] bg-[#0e0e0e]">
-                {activeOrg.mediaUrl ? (
-                  isVideoMediaUrl(activeOrg.mediaUrl) ? (
-                    <video
-                      src={activeOrg.mediaUrl}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={activeOrg.mediaUrl}
-                      alt={activeOrg.handle}
-                      className="h-full w-full object-cover"
-                    />
-                  )
-                ) : (
-                  <div className="flex h-full items-center justify-center font-mono text-[10px] text-[#666]">
-                    No Media
-                  </div>
-                )}
-              </div>
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_1fr]">
+              <MediaCropPreview
+                mediaUrl={activeOrg.mediaUrl}
+                label={activeOrg.handle}
+                crop={activeOrg.mediaCrop}
+                onChange={(nextCrop) =>
+                  updateOrgAccount(activeOrgTab, { mediaCrop: nextCrop })
+                }
+              />
 
               <div className="space-y-3">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -893,6 +885,114 @@ export default function AdminSocialGrowthPage() {
                 </div>
               </div>
             </div>
+
+            {/* Design Previews Looping Marquee Uploader (Min. 8 Gambar) */}
+            {(() => {
+              const previews = activeOrg.designPreviews || [];
+              const hasMin = previews.length >= 8;
+              return (
+                <div className="space-y-4 rounded-[8px] border border-[#262626] bg-[#121212] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#ededed]">
+                          Preview Hasil Desain Loop ({activeOrg.tabLabel})
+                        </p>
+                        <span
+                          className={`rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                            hasMin
+                              ? 'bg-[#0f2419] text-[#86efac] border border-[#14532d]'
+                              : 'bg-[#2a1a12] text-[#fdba74] border border-[#7c2d12]'
+                          }`}
+                        >
+                          {previews.length} / 8 minimal
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#8a8a8a]">
+                        Upload minimal 8 hasil desain (bisa pilih banyak sekaligus). Separuh berjalan loop dari kiri ke tengah, separuh lagi dari kanan ke tengah.
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-[6px] bg-[#ff5a3d] px-3 py-1.5 text-xs font-semibold text-[#0e0e0f] hover:bg-[#ff7056] transition-colors">
+                        {uploadingDesignPreviews ? (
+                          <Loader2 size={13} className="animate-spin" />
+                        ) : (
+                          <Upload size={13} />
+                        )}
+                        <span>
+                          {uploadingDesignPreviews
+                            ? 'Uploading...'
+                            : 'Upload Desain (Multi)'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          disabled={uploadingDesignPreviews}
+                          onChange={handleUploadOrgDesignPreviews}
+                          className="hidden"
+                        />
+                      </label>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setLibraryTarget('org-design-preview');
+                          setIsLibraryOpen(true);
+                        }}
+                        className="cursor-pointer rounded-[6px] border border-[#2e2e2e] bg-[#1a1a1a] px-3 py-1.5 text-xs font-medium text-[#ededed] hover:bg-[#252525] transition-colors"
+                      >
+                        Tambah dari Library
+                      </button>
+                    </div>
+                  </div>
+
+                  {previews.length === 0 ? (
+                    <div className="rounded-[6px] border border-dashed border-[#2e2e32] bg-[#0e0e0f] py-8 px-4 text-center">
+                      <p className="text-xs font-medium text-[#d4d4d8]">
+                        Belum ada preview desain untuk {activeOrg.tabLabel}
+                      </p>
+                      <p className="mt-1 text-[11px] text-[#8a8a8a]">
+                        Upload minimal 8 gambar agar strip marquee kiri dan kanan berjalan penuh secara loop.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5">
+                      {previews.map((url, idx) => (
+                        <div
+                          key={`${url}-${idx}`}
+                          className="group relative aspect-[4/5] overflow-hidden rounded-[4px] border border-[#27272a] bg-[#0e0e0f]"
+                        >
+                          <img
+                            src={url}
+                            alt={`Desain ${idx + 1}`}
+                            className="h-full w-full object-cover"
+                          />
+                          <span className="pointer-events-none absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[9px] text-[#e4e4e7]">
+                            #{idx + 1}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateOrgAccount(activeOrgTab, {
+                                designPreviews: previews.filter(
+                                  (_, i) => i !== idx
+                                ),
+                              })
+                            }
+                            aria-label={`Hapus desain ${idx + 1}`}
+                            className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded bg-black/80 text-[#fca5a5] opacity-0 group-hover:opacity-100 focus-visible:opacity-100 hover:bg-[#dc2626] hover:text-white transition-all cursor-pointer"
+                          >
+                            <Trash2 size={11} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </section>
         );
       })()}
@@ -1029,6 +1129,12 @@ export default function AdminSocialGrowthPage() {
         onSelect={(url) => {
           if (libraryTarget === 'org-branding') {
             updateOrgAccount(activeOrgTab, { mediaUrl: url });
+          } else if (libraryTarget === 'org-design-preview') {
+            const existing =
+              orgBranding.accounts[activeOrgTab].designPreviews || [];
+            updateOrgAccount(activeOrgTab, {
+              designPreviews: [...existing, url],
+            });
           } else {
             updatePlatform(activeTab, { mediaUrl: url });
           }
@@ -1037,6 +1143,8 @@ export default function AdminSocialGrowthPage() {
         title={
           libraryTarget === 'org-branding'
             ? `Pilih Media untuk ${orgBranding.accounts[activeOrgTab].handle}`
+            : libraryTarget === 'org-design-preview'
+            ? `Tambah Preview Desain untuk ${orgBranding.accounts[activeOrgTab].tabLabel}`
             : `Pilih Media untuk ${showcase.platforms[activeTab].label}`
         }
       />

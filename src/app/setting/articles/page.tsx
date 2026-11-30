@@ -17,7 +17,7 @@ import {
 import Editor from '@/components/Editor';
 import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
 import { articles as staticArticles } from '@/data/articles';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
 import { cn, purgeSystemCache } from '@/lib/utils';
 import DeleteModal from '@/components/Admin/DeleteModal';
@@ -141,9 +141,7 @@ export default function AdminArticles() {
       const compressedFile = await compressToWebP(file);
       const fileExt = compressedFile.name.split('.').pop();
       const fileName = `${Math.random()}.${fileExt}`;
-      const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-      if (error) throw error;
-      const cleanProxyUrl = `/api/assets/${fileName}`;
+      const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
       
       // If we are in content view, we want to append the image to the editor
       // We'll handle this by updating the textContent which will be passed to the Editor
@@ -266,9 +264,7 @@ export default function AdminArticles() {
                               const compressedFile = await compressToWebP(file);
                               const fileExt = compressedFile.name.split('.').pop();
                               const fileName = `${Math.random()}.${fileExt}`;
-                              const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, compressedFile);
-                              if (error) throw error;
-                              const cleanProxyUrl = `/api/assets/${fileName}`;
+                              const cleanProxyUrl = await uploadPortfolioAsset(fileName, compressedFile);
                               setFormData({...formData, img: cleanProxyUrl});
                             } catch (err: any) { alert('Upload failed: ' + err.message); }
                             finally { setIsUploading(false); }
@@ -300,9 +296,7 @@ export default function AdminArticles() {
                              try {
                                const fileExt = file.name.split('.').pop();
                                const fileName = `${Math.random()}.${fileExt}`;
-                               const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, file);
-                               if (error) throw error;
-                               const cleanProxyUrl = `/api/assets/${fileName}`;
+                               const cleanProxyUrl = await uploadPortfolioAsset(fileName, file);
                                setFormData({...formData, img: cleanProxyUrl});
                              } catch (err: any) { alert('Upload failed: ' + err.message); }
                              finally { setIsUploading(false); }

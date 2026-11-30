@@ -15,7 +15,7 @@ import {
   X,
   MapPin
 } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
 import { cn, purgeSystemCache } from '@/lib/utils';
 import { organizationData as staticOrg, volunteerData as staticVolunteer } from '@/data/experience';
@@ -172,9 +172,7 @@ function AdminActivitiesContent() {
              try {
                 const fileExt = file.name.split('.').pop();
                 const fileName = `${Math.random()}.${fileExt}`;
-                const { data, error } = await supabase.storage.from('portfolio-assets').upload(fileName, file);
-                if (error) throw error;
-                const cleanProxyUrl = `/api/assets/${fileName}`;
+                const cleanProxyUrl = await uploadPortfolioAsset(fileName, file);
                 setFormData(prev => ({ ...prev, description: prev.description + `<img src="${cleanProxyUrl}" alt="Activity Image" />` }));
              } catch (err: any) { alert(err.message); }
            };

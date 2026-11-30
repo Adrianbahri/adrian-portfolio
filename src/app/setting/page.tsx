@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
 import {
   Save,
@@ -317,13 +317,8 @@ export default function SettingOverviewPage() {
       const fileName = `profile-${Math.random()}.${fileExt}`;
       const filePath = `uploads/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
-        .from('portfolio-assets')
-        .upload(filePath, compressedFile);
-
-      if (uploadError) throw uploadError;
-
-      setHeroImage(`/api/assets/${filePath}`);
+      const proxyUrl = await uploadPortfolioAsset(filePath, compressedFile);
+      setHeroImage(proxyUrl);
     } catch (err: any) {
       alert('Upload failed: ' + err.message);
     } finally {
@@ -716,13 +711,13 @@ export default function SettingOverviewPage() {
                         setUploading(true);
                         try {
                           const fileName = `resume-${Date.now()}.pdf`;
-                          const { error } = await supabase.storage
-                            .from('portfolio-assets')
-                            .upload(`documents/${fileName}`, file);
-                          if (error) throw error;
+                          const proxyUrl = await uploadPortfolioAsset(
+                            `documents/${fileName}`,
+                            file
+                          );
                           setSocials({
                             ...socials,
-                            resume: `/api/assets/documents/${fileName}`,
+                            resume: proxyUrl,
                           });
                         } catch (err: any) {
                           alert(err.message);

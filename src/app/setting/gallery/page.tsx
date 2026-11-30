@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { purgeSystemCache } from '@/lib/utils';
 import { encodeGalleryMeta, parseGalleryMeta } from '@/lib/galleryMeta';
 import {
@@ -58,12 +58,7 @@ export default function AdminGallery() {
     const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
     const filePath = `gallery/${fileName}`;
 
-    const { error: uploadError } = await supabase.storage
-      .from('portfolio-assets')
-      .upload(filePath, file);
-
-    if (uploadError) throw uploadError;
-    return `/api/assets/${filePath}`;
+    return uploadPortfolioAsset(filePath, file);
   };
 
   const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {

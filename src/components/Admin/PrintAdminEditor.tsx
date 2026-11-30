@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { purgeSystemCache } from '@/lib/utils';
 import {
   DEFAULT_PRINT_SHOWCASE,
@@ -42,11 +42,7 @@ export function PrintAdminEditor() {
     const filePath = `growth/${prefix}-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2, 6)}.${ext}`;
-    const { error } = await supabase.storage
-      .from('portfolio-assets')
-      .upload(filePath, file);
-    if (error) throw error;
-    return `/api/assets/${filePath}`;
+    return uploadPortfolioAsset(filePath, file);
   };
 
   const handleSave = async () => {

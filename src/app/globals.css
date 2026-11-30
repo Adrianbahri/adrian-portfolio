@@ -312,3 +312,67 @@ input:-webkit-autofill:active {
     transition: none !important;
   }
 }
+
+/* Creative Mode (/art) Inward-Flowing Design Preview Marquees (Row 03) */
+@keyframes art-marquee-inward-left {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes art-marquee-inward-right {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.art-marquee-viewport {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.art-marquee-track-left {
+  display: flex;
+  width: max-content;
+  animation: art-marquee-inward-left 26s linear infinite;
+  will-change: transform;
+}
+
+.art-marquee-track-right {
+  display: flex;
+  width: max-content;
+  animation: art-marquee-inward-right 26s linear infinite;
+  will-change: transform;
+}
+
+.art-marquee-viewport:hover .art-marquee-track-left,
+.art-marquee-viewport:hover .art-marquee-track-right {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .art-marquee-track-left,
+  .art-marquee-track-right {
+    animation: none !important;
+    transform: none !important;
+  }
+}
