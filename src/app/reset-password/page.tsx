@@ -1,51 +1,62 @@
 'use client';
 
 import { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion, AnimatePresence } from '@/lib/motion';
-import { Shield, Key, Loader2, ArrowRight, AlertCircle, CheckCircle2, Mail, Lock } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import {
+  Loader2,
+  AlertCircle,
+  CheckCircle2,
+  ArrowLeft,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
 
 function ResetPasswordContent() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [mode, setMode] = useState<'request' | 'update'>('request');
-  
+
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
 
   useEffect(() => {
-    // Supabase recovery links will have type=recovery or similar or we can detect hash
     const type = searchParams.get('type');
-    const code = searchParams.get('code'); // Code PKCE flow if any
-    
-    // Check if we are in update mode
-    if (type === 'recovery' || code || window.location.hash.includes('access_token')) {
+    const code = searchParams.get('code');
+
+    if (
+      type === 'recovery' ||
+      code ||
+      window.location.hash.includes('access_token')
+    ) {
       setMode('update');
 
-      // Explicitly extract tokens from URL hash if present (Implicit Flow)
-      // This guarantees the session is established before updateUser is called.
       if (window.location.hash.includes('access_token')) {
-        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const hashParams = new URLSearchParams(
+          window.location.hash.substring(1)
+        );
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
-        
+
         if (accessToken && refreshToken) {
-          supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
-          }).catch(err => {
-            console.error('Error setting session:', err);
-          });
+          supabase.auth
+            .setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            })
+            .catch((err) => {
+              console.error('Error setting session:', err);
+            });
         }
       } else {
-        // For PKCE or standard flow, just ensure session is initialized
         supabase.auth.getSession();
       }
     }
@@ -59,14 +70,19 @@ function ResetPasswordContent() {
 
     const redirectToUrl = `${window.location.origin}/reset-password?type=recovery`;
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: redirectToUrl,
-    });
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+      email.trim(),
+      {
+        redirectTo: redirectToUrl,
+      }
+    );
 
-    if (error) {
-      setError(error.message);
+    if (resetError) {
+      setError(resetError.message);
     } else {
-      setSuccess('Reset link has been dispatched to your identifier. Please inspect your inbox.');
+      setSuccess(
+        'Reset link sent. Check your inbox and open the link to set a new password.'
+      );
     }
     setLoading(false);
   };
@@ -78,222 +94,276 @@ function ResetPasswordContent() {
     setSuccess(null);
 
     if (password !== confirmPassword) {
-      setError('Access keys do not match.');
+      setError('Passwords do not match.');
       setLoading(false);
       return;
     }
 
     if (password.length < 6) {
-      setError('Access key must contain at least 6 characters.');
+      setError('Password must contain at least 6 characters.');
       setLoading(false);
       return;
     }
 
-    const { error } = await supabase.auth.updateUser({
-      password: password,
+    const { error: updateError } = await supabase.auth.updateUser({
+      password,
     });
 
-    if (error) {
-      setError(error.message);
+    if (updateError) {
+      setError(updateError.message);
     } else {
-      setSuccess('Access key successfully updated. Re-establishing connection...');
+      setSuccess('Password updated. Redirecting to sign in...');
       setTimeout(() => {
         router.push('/login');
-      }, 2500);
+      }, 2000);
     }
     setLoading(false);
   };
 
   return (
-    <main className="min-h-screen bg-canvas flex items-center justify-center p-6 relative overflow-hidden">
-      {/* Cinematic Background */}
-      <div className="absolute inset-0 z-0 pointer-events-none">
-        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary/10 blur-[120px] rounded-full" />
-        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-blue-500/5 blur-[120px] rounded-full" />
-        <div className="absolute inset-0 opacity-[0.03]" 
-             style={{ backgroundImage: 'radial-gradient(circle, #000 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+    <main
+      id="main-content"
+      className="dark min-h-screen bg-[#0e0e0f] text-[#f1eee9] flex flex-col justify-between px-4 py-8 sm:px-6 font-sans selection:bg-[#ff5a3d]/30 selection:text-[#f1eee9]"
+    >
+      <div className="w-full max-w-[400px] mx-auto">
+        <Link
+          href="/login"
+          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-mono uppercase tracking-[0.12em] text-[#a1a1aa] hover:text-[#f1eee9] transition-colors"
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>Back to sign in</span>
+        </Link>
       </div>
 
-      <motion.div 
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md relative z-10"
+      <section
+        aria-labelledby="reset-heading"
+        className="w-full max-w-[400px] mx-auto my-auto py-8"
       >
-        <div className="bg-[#0a0a0a] border border-white/5 rounded-[3rem] p-12 shadow-2xl backdrop-blur-xl">
-          <header className="mb-12 text-center">
-            <div className="w-20 h-20 bg-primary/10 rounded-[2.5rem] flex items-center justify-center text-primary mx-auto mb-6 shadow-[0_0_40px_rgba(var(--primary-rgb),0.2)]">
-              {mode === 'request' ? <Mail size={38} /> : <Lock size={38} />}
+        <div className="bg-[#151517] border border-[#27272a] rounded-[8px] p-6 sm:p-8">
+          <header className="mb-7 space-y-2 border-b border-[#27272a] pb-6">
+            <div className="flex items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="w-6 h-6 rounded-[4px] bg-[#ff5a3d] text-[#0e0e0f] font-mono font-bold text-xs flex items-center justify-center shrink-0"
+              >
+                D
+              </span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#a1a1aa]">
+                Dri4n Studio
+              </span>
             </div>
-            <h1 className="text-3xl font-heading font-medium italic mb-2">
-              Adrian <span className="text-primary">{mode === 'request' ? 'Recovery' : 'Key Override'}</span>
+            <h1
+              id="reset-heading"
+              className="text-2xl font-semibold tracking-tight text-[#f1eee9] pt-1"
+            >
+              {mode === 'request' ? 'Reset Password' : 'Set New Password'}
             </h1>
-            <p className="text-white/40 text-sm uppercase tracking-[0.2em] font-bold">
-              {mode === 'request' ? 'Password Reset System' : 'Establish New Access Key'}
+            <p className="text-sm text-[#a1a1aa]">
+              {mode === 'request'
+                ? 'Enter your admin email to receive a password recovery link.'
+                : 'Choose a new password for your admin account.'}
             </p>
           </header>
 
-          <AnimatePresence mode="wait">
-            {mode === 'request' ? (
-              <motion.form 
-                key="request-form"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                onSubmit={handleRequestReset} 
-                className="space-y-6"
-              >
-                <div className="space-y-2">
-                  <label className="text-[0.65rem] font-bold uppercase tracking-widest text-white/40 ml-4">Identifier (Email)</label>
-                  <div className="relative group">
-                    <input 
-                      type="email" 
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="admin@adrianbahri.com"
-                      className="w-full bg-white/[0.03] border border-white/5 rounded-2xl px-6 py-4 text-sm focus:border-primary/50 outline-none transition-all text-white"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {error && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="p-4 bg-red-500/5 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-500 text-xs font-medium"
-                  >
-                    <AlertCircle size={16} className="shrink-0" />
-                    <span>{error}</span>
-                  </motion.div>
-                )}
-
-                {success && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-2xl flex items-center gap-3 text-emerald-400 text-xs font-medium"
-                  >
-                    <CheckCircle2 size={16} className="shrink-0" />
-                    <span>{success}</span>
-                  </motion.div>
-                )}
-
-                <button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full bg-primary text-black py-5 rounded-2xl font-bold uppercase tracking-[0.2em] text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-3 shadow-[0_20px_40px_rgba(var(--primary-rgb),0.2)] disabled:opacity-50"
+          {mode === 'request' ? (
+            <form onSubmit={handleRequestReset} className="space-y-5">
+              <div className="space-y-2">
+                <label
+                  htmlFor="reset-email"
+                  className="block text-xs font-mono uppercase tracking-[0.1em] text-[#d4d4d8]"
                 >
-                  {loading ? <Loader2 className="animate-spin" size={20} /> : <Mail size={20} />}
-                  {loading ? 'Dispatched...' : 'Send Recovery Link'}
-                </button>
-              </motion.form>
-            ) : (
-              <motion.form 
-                key="update-form"
-                initial={{ opacity: 0, x: -10 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 10 }}
-                onSubmit={handleUpdatePassword} 
-                className="space-y-6"
-              >
-                <div className="space-y-2">
-                  <label className="text-[0.65rem] font-bold uppercase tracking-widest text-white/40 ml-4">New Access Key</label>
-                  <div className="relative group">
-                    <input 
-                      type="password" 
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full bg-white/[0.03] border border-white/5 rounded-2xl px-6 py-4 text-sm focus:border-primary/50 outline-none transition-all text-white"
-                      required
-                    />
-                  </div>
-                </div>
+                  Email
+                </label>
+                <input
+                  id="reset-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="email@example.com"
+                  className="w-full min-h-[44px] bg-[#0e0e0f] border border-[#2e2e32] rounded-[6px] px-3.5 py-2.5 text-sm text-[#f1eee9] placeholder:text-[#71717a] focus-visible:border-[#ff5a3d] transition-colors"
+                  required
+                />
+              </div>
 
-                <div className="space-y-2">
-                  <label className="text-[0.65rem] font-bold uppercase tracking-widest text-white/40 ml-4">Confirm Access Key</label>
-                  <div className="relative group">
-                    <input 
-                      type="password" 
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full bg-white/[0.03] border border-white/5 rounded-2xl px-6 py-4 text-sm focus:border-primary/50 outline-none transition-all text-white"
-                      required
-                    />
-                  </div>
-                </div>
-
-                {error && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="p-4 bg-red-500/5 border border-red-500/20 rounded-2xl flex items-center gap-3 text-red-500 text-xs font-medium"
-                  >
-                    <AlertCircle size={16} className="shrink-0" />
-                    <span>{error}</span>
-                  </motion.div>
-                )}
-
-                {success && (
-                  <motion.div 
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="p-4 bg-emerald-500/5 border border-emerald-500/20 rounded-2xl flex items-center gap-3 text-emerald-400 text-xs font-medium"
-                  >
-                    <CheckCircle2 size={16} className="shrink-0" />
-                    <span>{success}</span>
-                  </motion.div>
-                )}
-
-                <button 
-                  type="submit" 
-                  disabled={loading}
-                  className="w-full bg-primary text-black py-5 rounded-2xl font-bold uppercase tracking-[0.2em] text-sm hover:bg-primary/90 transition-all flex items-center justify-center gap-3 shadow-[0_20px_40px_rgba(var(--primary-rgb),0.2)] disabled:opacity-50"
+              {error && (
+                <div
+                  role="alert"
+                  className="p-3.5 bg-[#2a1215] border border-[#7f1d1d] rounded-[6px] flex items-start gap-2.5 text-[#fca5a5] text-xs leading-relaxed"
                 >
-                  {loading ? <Loader2 className="animate-spin" size={20} /> : <Key size={20} />}
-                  {loading ? 'Overriding...' : 'Override Access Key'}
-                </button>
-              </motion.form>
-            )}
-          </AnimatePresence>
+                  <AlertCircle size={15} aria-hidden="true" className="shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
 
-          <footer className="mt-12 pt-8 border-t border-white/5 text-center flex flex-col gap-4">
-             {mode === 'update' && (
-               <button
-                 type="button"
-                 onClick={() => setMode('request')}
-                 className="text-[0.65rem] text-primary hover:underline uppercase tracking-widest font-bold"
-               >
-                 Request a new recovery link
-               </button>
-             )}
-             <p className="text-[0.6rem] text-white/20 uppercase tracking-[0.3em]">Encrypted Session Protocol v1.0</p>
-          </footer>
+              {success && (
+                <div
+                  role="status"
+                  className="p-3.5 bg-[#0f2419] border border-[#14532d] rounded-[6px] flex items-start gap-2.5 text-[#86efac] text-xs leading-relaxed"
+                >
+                  <CheckCircle2 size={15} aria-hidden="true" className="shrink-0 mt-0.5" />
+                  <span>{success}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-[46px] bg-[#ff5a3d] text-[#0e0e0f] px-4 py-2.5 rounded-[6px] font-semibold text-sm hover:bg-[#ff7056] active:bg-[#e54d32] transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {loading && (
+                  <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+                )}
+                <span>{loading ? 'Sending...' : 'Send recovery link'}</span>
+              </button>
+            </form>
+          ) : (
+            <form onSubmit={handleUpdatePassword} className="space-y-5">
+              <div className="space-y-2">
+                <label
+                  htmlFor="new-password"
+                  className="block text-xs font-mono uppercase tracking-[0.1em] text-[#d4d4d8]"
+                >
+                  New Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="new-password"
+                    name="new-password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="At least 6 characters"
+                    className="w-full min-h-[44px] bg-[#0e0e0f] border border-[#2e2e32] rounded-[6px] pl-3.5 pr-12 py-2.5 text-sm text-[#f1eee9] placeholder:text-[#71717a] focus-visible:border-[#ff5a3d] transition-colors"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-pressed={showPassword}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-[4px] text-[#a1a1aa] hover:text-[#f1eee9] hover:bg-[#1c1c1f] transition-colors cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff size={16} aria-hidden="true" />
+                    ) : (
+                      <Eye size={16} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor="confirm-password"
+                  className="block text-xs font-mono uppercase tracking-[0.1em] text-[#d4d4d8]"
+                >
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="confirm-password"
+                    name="confirm-password"
+                    type={showConfirm ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Repeat new password"
+                    className="w-full min-h-[44px] bg-[#0e0e0f] border border-[#2e2e32] rounded-[6px] pl-3.5 pr-12 py-2.5 text-sm text-[#f1eee9] placeholder:text-[#71717a] focus-visible:border-[#ff5a3d] transition-colors"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirm((prev) => !prev)}
+                    aria-label={
+                      showConfirm
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
+                    aria-pressed={showConfirm}
+                    className="absolute right-1 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-[4px] text-[#a1a1aa] hover:text-[#f1eee9] hover:bg-[#1c1c1f] transition-colors cursor-pointer"
+                  >
+                    {showConfirm ? (
+                      <EyeOff size={16} aria-hidden="true" />
+                    ) : (
+                      <Eye size={16} aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {error && (
+                <div
+                  role="alert"
+                  className="p-3.5 bg-[#2a1215] border border-[#7f1d1d] rounded-[6px] flex items-start gap-2.5 text-[#fca5a5] text-xs leading-relaxed"
+                >
+                  <AlertCircle size={15} aria-hidden="true" className="shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              {success && (
+                <div
+                  role="status"
+                  className="p-3.5 bg-[#0f2419] border border-[#14532d] rounded-[6px] flex items-start gap-2.5 text-[#86efac] text-xs leading-relaxed"
+                >
+                  <CheckCircle2 size={15} aria-hidden="true" className="shrink-0 mt-0.5" />
+                  <span>{success}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full min-h-[46px] bg-[#ff5a3d] text-[#0e0e0f] px-4 py-2.5 rounded-[6px] font-semibold text-sm hover:bg-[#ff7056] active:bg-[#e54d32] transition-colors flex items-center justify-center gap-2 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+              >
+                {loading && (
+                  <Loader2 className="animate-spin" size={16} aria-hidden="true" />
+                )}
+                <span>{loading ? 'Updating...' : 'Update password'}</span>
+              </button>
+
+              <div className="pt-2 text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null);
+                    setSuccess(null);
+                    setMode('request');
+                  }}
+                  className="text-xs text-[#a1a1aa] hover:text-[#f1eee9] hover:underline underline-offset-4 transition-colors cursor-pointer py-1"
+                >
+                  Request a new recovery link
+                </button>
+              </div>
+            </form>
+          )}
         </div>
+      </section>
 
-        <button 
-          onClick={() => router.push('/login')}
-          className="mt-8 flex items-center justify-center gap-2 text-white/20 hover:text-white transition-all text-[0.6rem] font-bold uppercase tracking-widest mx-auto"
-        >
-          Return to login portal <ArrowRight size={12} />
-        </button>
-      </motion.div>
+      <footer className="w-full max-w-[400px] mx-auto text-center">
+        <p className="font-mono text-[11px] text-[#71717a]">
+          dri4n.com/setting
+        </p>
+      </footer>
     </main>
   );
 }
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={
-      <main className="min-h-screen bg-canvas flex items-center justify-center p-6 relative overflow-hidden">
-        <div className="text-center relative z-10">
-          <Loader2 className="animate-spin text-primary mx-auto mb-4" size={40} />
-          <p className="text-white/40 text-xs uppercase tracking-widest font-bold">Initializing Connection...</p>
-        </div>
-      </main>
-    }>
+    <Suspense
+      fallback={
+        <main className="dark min-h-screen bg-[#0e0e0f] flex items-center justify-center p-6">
+          <div className="flex items-center gap-2.5 text-[#a1a1aa] font-mono text-xs uppercase tracking-wider">
+            <Loader2 className="animate-spin text-[#ff5a3d]" size={16} aria-hidden="true" />
+            <span>Loading recovery page...</span>
+          </div>
+        </main>
+      }
+    >
       <ResetPasswordContent />
     </Suspense>
   );

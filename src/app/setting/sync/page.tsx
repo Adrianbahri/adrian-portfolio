@@ -6,13 +6,14 @@ import { projects as staticProjects } from '@/data/projects';
 import { articles as staticArticles } from '@/data/articles';
 import { workData, organizationData, volunteerData } from '@/data/experience';
 import { achievementsData } from '@/data/achievements';
-import { Database, RefreshCw, CheckCircle2, AlertCircle, Rocket, Copy } from 'lucide-react';
+import { Database, RefreshCw, CheckCircle2, AlertCircle, Copy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export default function AdminSync() {
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<any[]>([]);
   const [showSql, setShowSql] = useState(false);
+  const [copiedSql, setCopiedSql] = useState(false);
 
   const syncAll = async () => {
     setLoading(true);
@@ -312,58 +313,135 @@ DROP POLICY IF EXISTS "Allow auth all" ON magazines;
 CREATE POLICY "Allow auth all" ON magazines FOR ALL TO authenticated USING (true);
   `.trim();
 
-  return (
-    <div className="max-w-4xl mx-auto py-20 px-6">
-      <div className="bg-[#0a0a0a] border border-white/5 rounded-[3rem] p-12 shadow-2xl relative">
-        <header className="mb-12 text-center">
-          <Database className="text-primary mx-auto mb-6 shadow-[0_0_30px_rgba(var(--primary-rgb),0.3)]" size={48} />
-          <h1 className="text-4xl font-heading font-medium italic">Database <span className="text-primary">Alignment</span></h1>
-          <p className="text-white/40 mt-4">Ensuring your Supabase schema matches the CMS requirements.</p>
-        </header>
+  const handleCopySql = async () => {
+    try {
+      await navigator.clipboard.writeText(sqlScript);
+      setCopiedSql(true);
+      setTimeout(() => setCopiedSql(false), 2000);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
-        {results.length > 0 && (
-          <div className="space-y-3 mb-12">
+  return (
+    <div className="max-w-3xl space-y-6 pb-16 text-[#f1eee9]">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#27272a]">
+        <div className="space-y-1">
+          <h1 className="text-xl font-semibold text-[#f1eee9]">Sync &amp; Cache</h1>
+          <p className="text-xs text-[#a1a1aa]">
+            Align local static data with Supabase tables and inspect the manual schema script.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={syncAll}
+          disabled={loading}
+          className="inline-flex min-h-[40px] items-center gap-2 bg-[#ff5a3d] text-[#0e0e0f] px-4 py-2 rounded-[6px] text-xs font-semibold hover:bg-[#ff7056] transition-colors cursor-pointer disabled:opacity-50"
+        >
+          {loading ? (
+            <RefreshCw className="animate-spin" size={14} aria-hidden="true" />
+          ) : (
+            <Database size={14} aria-hidden="true" />
+          )}
+          <span>{loading ? 'Syncing...' : 'Run database sync'}</span>
+        </button>
+      </header>
+
+      <section className="bg-[#151517] border border-[#27272a] rounded-[8px] p-5 sm:p-6 space-y-5">
+        {results.length > 0 ? (
+          <div className="space-y-2.5">
             {results.map((res: any, i: number) => (
-              <div key={i} className={cn("p-6 rounded-2xl border transition-all", res.status === 'error' ? "bg-red-500/5 border-red-500/20" : "bg-white/[0.02] border-white/5")}>
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    {res.status === 'success' ? <CheckCircle2 className="text-primary" size={20} /> : res.status === 'error' ? <AlertCircle className="text-red-500" size={20} /> : <RefreshCw className="animate-spin text-white/20" size={20} />}
-                    <span className="font-bold uppercase tracking-widest text-xs text-white/60">{res.name}</span>
+              <div
+                key={i}
+                className={cn(
+                  'p-4 rounded-[6px] border',
+                  res.status === 'error'
+                    ? 'bg-[#2a1215] border-[#7f1d1d]'
+                    : 'bg-[#0e0e0f] border-[#27272a]'
+                )}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    {res.status === 'success' ? (
+                      <CheckCircle2 className="text-[#86efac]" size={16} aria-hidden="true" />
+                    ) : res.status === 'error' ? (
+                      <AlertCircle className="text-[#fca5a5]" size={16} aria-hidden="true" />
+                    ) : (
+                      <RefreshCw className="animate-spin text-[#a1a1aa]" size={16} aria-hidden="true" />
+                    )}
+                    <span className="font-mono text-xs uppercase tracking-wider text-[#f1eee9]">
+                      {res.name}
+                    </span>
+                    {typeof res.count === 'number' && (
+                      <span className="font-mono text-[11px] text-[#a1a1aa]">
+                        ({res.count} records)
+                      </span>
+                    )}
                   </div>
                   {res.status === 'error' && (
-                    <button onClick={() => setShowSql(true)} className="text-[0.6rem] font-bold uppercase tracking-widest text-red-500 underline underline-offset-4">Fix Schema</button>
+                    <button
+                      type="button"
+                      onClick={() => setShowSql(true)}
+                      className="font-mono text-[11px] uppercase tracking-wider text-[#fca5a5] underline underline-offset-4 cursor-pointer"
+                    >
+                      View SQL fix
+                    </button>
                   )}
                 </div>
-                {res.message && <p className="mt-3 text-[0.65rem] font-mono text-red-500/80 leading-relaxed">{res.message}</p>}
+                {res.message && (
+                  <p className="mt-2.5 text-xs font-mono text-[#fca5a5] leading-relaxed">
+                    {res.message}
+                  </p>
+                )}
               </div>
             ))}
           </div>
+        ) : (
+          <div className="py-6 text-center space-y-1.5">
+            <p className="text-sm font-medium text-[#f1eee9]">Ready to sync</p>
+            <p className="text-xs text-[#a1a1aa]">
+              Run a sync to upsert static projects, articles, experience, and achievements into Supabase.
+            </p>
+          </div>
         )}
 
-        <div className="grid grid-cols-1 gap-4">
-          <button onClick={syncAll} disabled={loading} className="w-full bg-primary text-black py-6 rounded-2xl font-bold uppercase tracking-[0.2em] shadow-2xl flex items-center justify-center gap-3">
-             {loading ? <RefreshCw className="animate-spin" size={20} /> : <Rocket size={20} />}
-             {loading ? 'Processing...' : 'Run Sync'}
-          </button>
-          
-          <button onClick={() => setShowSql(!showSql)} className="py-4 text-xs font-bold uppercase tracking-widest text-white/20 hover:text-white transition-colors">
-            {showSql ? 'Hide SQL Fix' : 'Show Manual SQL Fix'}
+        <div className="pt-4 border-t border-[#27272a] flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-[#a1a1aa]">
+            Need to create or update missing Supabase columns?
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowSql((prev) => !prev)}
+            className="min-h-[38px] px-3.5 py-1.5 rounded-[6px] bg-[#1c1c1f] border border-[#2e2e32] text-xs font-medium text-[#d4d4d8] hover:text-[#f1eee9] hover:bg-[#27272a] transition-colors cursor-pointer"
+          >
+            {showSql ? 'Hide SQL script' : 'Show SQL script'}
           </button>
         </div>
 
         {showSql && (
-          <div className="mt-12 animate-in fade-in slide-in-from-top-4 duration-500">
-             <div className="flex items-center justify-between mb-4">
-               <h3 className="text-xs font-bold uppercase tracking-widest text-primary">SQL Schema Script</h3>
-               <button onClick={() => { navigator.clipboard.writeText(sqlScript); alert('Copied to clipboard!'); }} className="flex items-center gap-2 text-[0.6rem] font-bold uppercase tracking-widest text-white/40 hover:text-white"><Copy size={12} /> Copy Script</button>
-             </div>
-             <pre className="bg-black/50 p-8 rounded-2xl border border-white/5 text-[0.7rem] font-mono text-white/40 overflow-x-auto">
-               {sqlScript}
-             </pre>
-             <p className="mt-4 text-[0.6rem] text-white/20 italic">Copy this script and run it in the SQL Editor on your Supabase Dashboard to add missing columns.</p>
+          <div className="pt-2 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xs font-mono uppercase tracking-wider text-[#ff7a5c]">
+                SQL Schema Script
+              </h2>
+              <button
+                type="button"
+                onClick={handleCopySql}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] bg-[#1c1c1f] border border-[#2e2e32] text-xs text-[#d4d4d8] hover:text-[#f1eee9] transition-colors cursor-pointer"
+              >
+                <Copy size={12} aria-hidden="true" />
+                <span>{copiedSql ? 'Copied' : 'Copy script'}</span>
+              </button>
+            </div>
+            <pre className="bg-[#0e0e0f] p-4 rounded-[6px] border border-[#27272a] text-xs font-mono text-[#d4d4d8] overflow-x-auto max-h-96">
+              {sqlScript}
+            </pre>
+            <p className="text-xs text-[#a1a1aa]">
+              Run this script in your Supabase SQL Editor if any table columns are missing.
+            </p>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

@@ -92,6 +92,8 @@ export default function GlobalNav() {
     pathname?.startsWith('/blog/') ||
     pathname?.startsWith('/projects/') ||
     pathname?.startsWith('/setting') ||
+    pathname?.startsWith('/login') ||
+    pathname?.startsWith('/reset-password') ||
     pathname?.startsWith('/maintenance') ||
     pathname?.startsWith('/art') ||
     isArtDomain ||
