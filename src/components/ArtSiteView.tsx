@@ -1161,8 +1161,8 @@ export default function ArtSiteView({
               </button>
             </div>
           ) : (
-            /* Pure 2-Column Wide Landscape Swiss 0px Grid (No captions until clicked) */
-            <div className="grid grid-cols-1 gap-[7px] sm:grid-cols-2">
+            /* Pure 3-Column Desktop / 2-Column Tablet Swiss 0px Grid (No captions until clicked) */
+            <div className="grid grid-cols-1 gap-[7px] sm:grid-cols-2 lg:grid-cols-3">
               {photos.map((photo, idx) => (
                 <button
                   key={photo.id}
@@ -1174,15 +1174,15 @@ export default function ArtSiteView({
                   className="art-reveal group relative block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-none text-left"
                   style={{
                     backgroundColor: palette.surface,
-                    ['--reveal-delay' as string]: `${(idx % 2) * 80}ms`,
+                    ['--reveal-delay' as string]: `${(idx % 3) * 80}ms`,
                   }}
                 >
                   <Image
                     src={photo.image}
                     alt={photo.title}
                     fill
-                    sizes="(max-width: 640px) 100vw, 50vw"
-                    loading={idx < 4 ? 'eager' : 'lazy'}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    loading={idx < 6 ? 'eager' : 'lazy'}
                     className="object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                   />
                 </button>
@@ -2424,7 +2424,7 @@ export default function ArtSiteView({
 
                 {/* Compact Editorial Narrative */}
                 <p
-                  className="mt-1 whitespace-pre-line font-sans text-[10.5px] leading-[1.46] tracking-[-0.01em]"
+                  className="mt-1 whitespace-pre-line text-justify font-sans text-[10.5px] leading-[1.46] tracking-[-0.01em]"
                   style={{ color: palette.inkSoft }}
                 >
                   {activeDetailItem.caption}

@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { X, Image as ImageIcon, Plus, Loader2, Check, Trash2 } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
-import { compressToWebP } from '@/lib/image';
 
 interface MediaLibraryModalProps {
   isOpen: boolean;
@@ -107,21 +106,16 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
     setIsUploading(true);
     try {
       const uploadPromises = Array.from(files).map(async (file) => {
-        const ext = (file.name.split('.').pop() || '').toLowerCase();
-        const isAnimated = ext === 'gif' || ext === 'webp';
-        const uploadFile = isAnimated ? file : await compressToWebP(file);
-        const fileExt = isAnimated
-          ? ext
-          : uploadFile.name.split('.').pop() || 'webp';
+        const fileExt = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
         const filePath = `gallery/${fileName}`;
 
         const formData = new FormData();
-        formData.append('file', uploadFile);
+        formData.append('file', file);
 
         const { error: uploadError } = await supabase.storage
           .from('portfolio-assets')
-          .upload(filePath, formData);
+          .upload(filePath, formData, { upsert: true });
 
         if (uploadError) throw uploadError;
 
