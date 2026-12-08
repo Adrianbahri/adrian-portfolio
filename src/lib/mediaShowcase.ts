@@ -67,6 +67,8 @@ export interface MediaPlatformShowcase {
   channelUrl: string;
   mediaUrl: string;
   mediaCrop?: MediaCropConfig;
+  /** When true, renders the uploaded tall screenshot as a vertically scrollable screen inside the phone mockup */
+  mediaScrollable?: boolean;
   title: string;
   subtitle: string;
   description: string;
@@ -182,6 +184,7 @@ export interface OrgBrandingAccount {
   rightStatement?: string;
   mediaUrl: string;
   mediaCrop?: MediaCropConfig;
+  mediaScrollable?: boolean;
   instagramUrl: string;
   /** Looping design preview strip items (recommended minimum 8: split into left & right inward-flowing marquees) */
   designPreviews?: string[];

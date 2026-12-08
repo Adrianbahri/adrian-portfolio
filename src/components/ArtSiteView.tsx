@@ -46,6 +46,8 @@ import {
   navigateWithCirclePortal,
   signalPortalRouteReady,
 } from '@/lib/portalTransition';
+import StackedPhoneMediaPreview from '@/components/StackedPhoneMediaPreview';
+import OrgPhonePerspectivePreview from '@/components/OrgPhonePerspectivePreview';
 import '@/styles/shahriyar.css';
 
 export interface IndustrialPhotoItem {
@@ -1059,30 +1061,30 @@ export default function ArtSiteView({
         </div>
       </header>
 
-      {/* FULL-SCREEN EDGE-TO-EDGE MASTHEAD: Giant "Adrian" (Aguafina Script) */}
+      {/* FULL-SCREEN EDGE-TO-EDGE MASTHEAD: Giant "Drian" (Austin Pen Bold) */}
       <section
         aria-label="Creative Archive Masthead"
         className="relative w-full overflow-hidden"
         style={{ backgroundColor: palette.bg }}
       >
-        <div className="relative flex w-full items-center justify-center overflow-hidden select-none">
+        <div className="relative flex w-full flex-col overflow-hidden select-none">
           <h1
             className="w-full text-center font-normal whitespace-nowrap"
             style={{
               fontFamily: 'var(--font-art-script), cursive',
-              fontSize: '46.5vw',
-              lineHeight: 0.78,
-              letterSpacing: '-0.015em',
+              fontSize: '31.5vw',
+              lineHeight: 0.72,
+              letterSpacing: '-0.02em',
               color: palette.accent,
-              marginTop: '-0.11em',
-              marginBottom: '0.03em',
+              marginTop: '-0.05em',
+              marginBottom: '-0.12em',
             }}
           >
-            Adrian
+            Drian
           </h1>
 
-          {/* Overlaid Micro-Description (Clean Sans Uppercase, Zero Background) */}
-          <div className="pointer-events-auto absolute bottom-[12%] left-[46%] right-[3%] hidden sm:block md:left-[50%] md:right-[4%]">
+          {/* Micro-Description below masthead on the right (Clean Sans Uppercase, Zero Background) */}
+          <div className="pointer-events-auto relative z-10 hidden px-4 pb-10 sm:block sm:pl-[46%] sm:pr-[3%] md:pl-[50%] md:pr-[4%] md:pb-16">
             <p
               className="font-sans text-[clamp(10px,1.2vw,16px)] font-light leading-[1.35] uppercase tracking-[0.025em]"
               style={{ color: palette.ink }}
@@ -1249,8 +1251,8 @@ export default function ArtSiteView({
               </div>
             </div>
 
-            {/* Right Column: Centered Minimal Text Tabs (Tiktok / Youtube) + Compact Tall Portrait Box Fitting in 1 Screen */}
-            <div className="flex w-full max-w-[340px] flex-col lg:col-span-4 lg:col-start-9 lg:ml-auto">
+            {/* Right Column: Centered Minimal Text Tabs (Tiktok / Youtube) + Preview Card */}
+            <div className="flex w-full max-w-[380px] flex-col lg:col-span-5 lg:col-start-8 lg:ml-auto">
               <div
                 role="tablist"
                 aria-label="Select platform"
@@ -1277,44 +1279,14 @@ export default function ArtSiteView({
                 })}
               </div>
 
-              {/* Single Clickable Sharp 0px Channel Media Frame (Image or Video -> Custom URL) */}
-              <a
-                key={`media-${activePlatform}`}
-                href={activeChannelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Open ${platformData.title} on ${platformData.label}`}
-                className="group relative block aspect-[3/4] max-h-[68vh] w-full overflow-hidden rounded-none animate-in fade-in duration-300"
-                style={{ backgroundColor: palette.surface }}
-              >
-                {activeMediaUrl ? (
-                  <div className="absolute inset-0 h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]">
-                    {activeMediaIsVideo ? (
-                      <video
-                        key={activeMediaUrl}
-                        src={activeMediaUrl}
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        style={getMediaCropStyle(platformData.mediaCrop)}
-                        className="absolute inset-0 block h-full w-full object-cover"
-                      />
-                    ) : (
-                      <img
-                        src={activeMediaUrl}
-                        alt={`${platformData.title} ${platformData.label}`}
-                        style={getMediaCropStyle(platformData.mediaCrop)}
-                        className="absolute inset-0 block h-full w-full object-cover"
-                      />
-                    )}
-                  </div>
-                ) : (
-                  <div className="absolute inset-0 flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
-                    No media
-                  </div>
-                )}
-              </a>
+              <StackedPhoneMediaPreview
+                activePlatform={activePlatform}
+                onSelectPlatform={handleSelectPlatform}
+                tiktokData={mediaShowcase.platforms.tiktok}
+                youtubeData={mediaShowcase.platforms.youtube}
+                isDark={isDark}
+                onPauseChange={setMediaPaused}
+              />
             </div>
           </div>
         </section>
@@ -1425,43 +1397,14 @@ export default function ArtSiteView({
                     })}
                   </div>
 
-                  <a
-                    key={`org-media-${activeOrg}`}
-                    href={activeOrgData.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Open ${activeOrgData.handle} on Instagram`}
-                    className="group relative block aspect-[3/4] max-h-[68vh] w-full max-w-[340px] overflow-hidden rounded-none animate-in fade-in duration-300"
-                    style={{ backgroundColor: palette.surface }}
-                  >
-                    {activeOrgData.mediaUrl ? (
-                      <div className="absolute inset-0 h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02]">
-                        {orgMediaIsVideo ? (
-                          <video
-                            key={activeOrgData.mediaUrl}
-                            src={activeOrgData.mediaUrl}
-                            autoPlay
-                            loop
-                            muted
-                            playsInline
-                            style={getMediaCropStyle(activeOrgData.mediaCrop)}
-                            className="absolute inset-0 block h-full w-full object-cover"
-                          />
-                        ) : (
-                          <img
-                            src={activeOrgData.mediaUrl}
-                            alt={`${activeOrgData.handle} Instagram branding`}
-                            style={getMediaCropStyle(activeOrgData.mediaCrop)}
-                            className="absolute inset-0 block h-full w-full object-cover"
-                          />
-                        )}
-                      </div>
-                    ) : (
-                      <div className="absolute inset-0 flex h-full w-full items-center justify-center font-mono text-[11px] uppercase text-[#7E7A72]">
-                        No media
-                      </div>
-                    )}
-                  </a>
+                  <OrgPhonePerspectivePreview
+                    activeOrg={activeOrg}
+                    onSelectOrg={setActiveOrg}
+                    arjunaData={orgBranding.accounts.arjuna}
+                    kkntData={orgBranding.accounts.kknt}
+                    isDark={isDark}
+                    onPauseChange={setOrgPaused}
+                  />
                 </div>
 
                 {/* Right Column: Right-to-Center Looping Design Preview Strip (Top) + Branding Philosophy Statement (Bottom) */}

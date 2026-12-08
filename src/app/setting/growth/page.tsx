@@ -172,11 +172,33 @@ export default function AdminSocialGrowthPage() {
     if (!file) return;
     setUploadingShots(true);
     try {
+      // Auto-detect tall scrolling screenshots (height > 2.2x width)
+      let isTallScreenshot = false;
+      if (file.type.startsWith('image/')) {
+        isTallScreenshot = await new Promise<boolean>((resolve) => {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new window.Image();
+          img.onload = () => {
+            const tall =
+              img.naturalWidth > 0 &&
+              img.naturalHeight / img.naturalWidth > 2.2;
+            URL.revokeObjectURL(objectUrl);
+            resolve(tall);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(false);
+          };
+          img.src = objectUrl;
+        });
+      }
+
       const ext = (file.name.split('.').pop() || 'png').toLowerCase();
       const filePath = `growth/${activeTab}-${Date.now()}.${ext}`;
       const proxyUrl = await uploadPortfolioAsset(filePath, file);
       updatePlatform(activeTab, {
         mediaUrl: proxyUrl,
+        ...(isTallScreenshot ? { mediaScrollable: true } : {}),
       });
     } catch (err: any) {
       alert('Gagal upload media: ' + err.message);
@@ -209,11 +231,32 @@ export default function AdminSocialGrowthPage() {
     if (!file) return;
     setUploadingOrgMedia(true);
     try {
+      let isTallScreenshot = false;
+      if (file.type.startsWith('image/')) {
+        isTallScreenshot = await new Promise<boolean>((resolve) => {
+          const objectUrl = URL.createObjectURL(file);
+          const img = new window.Image();
+          img.onload = () => {
+            const tall =
+              img.naturalWidth > 0 &&
+              img.naturalHeight / img.naturalWidth > 2.2;
+            URL.revokeObjectURL(objectUrl);
+            resolve(tall);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
+            resolve(false);
+          };
+          img.src = objectUrl;
+        });
+      }
+
       const ext = (file.name.split('.').pop() || 'png').toLowerCase();
       const filePath = `growth/org-${activeOrgTab}-${Date.now()}.${ext}`;
       const proxyUrl = await uploadPortfolioAsset(filePath, file);
       updateOrgAccount(activeOrgTab, {
         mediaUrl: proxyUrl,
+        ...(isTallScreenshot ? { mediaScrollable: true } : {}),
       });
     } catch (err: any) {
       alert('Gagal upload media branding: ' + err.message);
@@ -638,16 +681,69 @@ export default function AdminSocialGrowthPage() {
               </div>
 
               <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_1fr]">
-                <MediaCropPreview
-                  mediaUrl={active.mediaUrl}
-                  label={active.label}
-                  crop={active.mediaCrop}
-                  onChange={(nextCrop) =>
-                    updatePlatform(activeTab, { mediaCrop: nextCrop })
-                  }
-                />
+                {active.mediaScrollable && active.mediaUrl ? (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#f59e0b]">
+                      <span>Preview Scroll HP</span>
+                      <span>Scroll ↓</span>
+                    </div>
+                    <div className="h-[360px] w-[200px] overflow-hidden rounded-[20px] border border-[#2e2e2e] bg-black p-1">
+                      <div className="h-full w-full overflow-y-auto overscroll-contain rounded-[15px] bg-black">
+                        <img
+                          src={active.mediaUrl}
+                          alt={`${active.label} long screenshot preview`}
+                          className="block h-auto w-full"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <MediaCropPreview
+                    mediaUrl={active.mediaUrl}
+                    label={active.label}
+                    crop={active.mediaCrop}
+                    onChange={(nextCrop) =>
+                      updatePlatform(activeTab, { mediaCrop: nextCrop })
+                    }
+                  />
+                )}
 
                 <div className="space-y-3">
+                  {/* Long Scrolling Screenshot Mode Toggle */}
+                  <div className="flex items-center justify-between gap-3 rounded border border-[#262626] bg-[#0e0e0e] px-3 py-2.5">
+                    <div>
+                      <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#ededed]">
+                        Mode Screenshot Panjang (Scrollable)
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-[#737373]">
+                        Aktifkan untuk SS panjang agar pengunjung bisa scroll
+                        ke bawah di dalam layar HP. Otomatis aktif saat upload
+                        gambar ekstra panjang.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={Boolean(active.mediaScrollable)}
+                      onClick={() =>
+                        updatePlatform(activeTab, {
+                          mediaScrollable: !active.mediaScrollable,
+                        })
+                      }
+                      className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                        active.mediaScrollable ? 'bg-[#f59e0b]' : 'bg-[#2a2a2a]'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                          active.mediaScrollable
+                            ? 'translate-x-[18px]'
+                            : 'translate-x-[3px]'
+                        }`}
+                      />
+                    </button>
+                  </div>
+
                   <div>
                     <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8a8a8a]">
                       Link Tujuan Saat Kotak Diklik ({active.label})
@@ -770,16 +866,71 @@ export default function AdminSocialGrowthPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-[220px_1fr]">
-              <MediaCropPreview
-                mediaUrl={activeOrg.mediaUrl}
-                label={activeOrg.handle}
-                crop={activeOrg.mediaCrop}
-                onChange={(nextCrop) =>
-                  updateOrgAccount(activeOrgTab, { mediaCrop: nextCrop })
-                }
-              />
+              {activeOrg.mediaScrollable && activeOrg.mediaUrl ? (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[#f59e0b]">
+                    <span>Preview Scroll IG</span>
+                    <span>Scroll ↓</span>
+                  </div>
+                  <div className="h-[360px] w-[200px] overflow-hidden border border-[#2e2e2e] bg-black">
+                    <div className="h-full w-full overflow-y-auto overscroll-contain bg-black">
+                      <img
+                        src={activeOrg.mediaUrl}
+                        alt={`${activeOrg.handle} long screenshot preview`}
+                        className="block h-auto w-full"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <MediaCropPreview
+                  mediaUrl={activeOrg.mediaUrl}
+                  label={activeOrg.handle}
+                  crop={activeOrg.mediaCrop}
+                  onChange={(nextCrop) =>
+                    updateOrgAccount(activeOrgTab, { mediaCrop: nextCrop })
+                  }
+                />
+              )}
 
               <div className="space-y-3">
+                {/* Long Scrolling Screenshot Mode Toggle for Arjuna UH / KKNT Assamaturu */}
+                <div className="flex items-center justify-between gap-3 rounded border border-[#262626] bg-[#0e0e0e] px-3 py-2.5">
+                  <div>
+                    <p className="font-mono text-[10.5px] uppercase tracking-wider text-[#ededed]">
+                      Mode Screenshot Panjang (Scrollable)
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-[#737373]">
+                      Aktifkan untuk SS panjang IG agar bisa di-scroll di dalam
+                      kanvas 3D (dan otomatis buka Instagram di paling bawah).
+                      Otomatis aktif saat upload gambar panjang.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={Boolean(activeOrg.mediaScrollable)}
+                    onClick={() =>
+                      updateOrgAccount(activeOrgTab, {
+                        mediaScrollable: !activeOrg.mediaScrollable,
+                      })
+                    }
+                    className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
+                      activeOrg.mediaScrollable
+                        ? 'bg-[#f59e0b]'
+                        : 'bg-[#2a2a2a]'
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                        activeOrg.mediaScrollable
+                          ? 'translate-x-[18px]'
+                          : 'translate-x-[3px]'
+                      }`}
+                    />
+                  </button>
+                </div>
+
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div>
                     <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8a8a8a]">

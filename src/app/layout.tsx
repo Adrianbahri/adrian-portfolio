@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Aguafina_Script, Albert_Sans, DM_Mono, Inter } from "next/font/google";
+import { Albert_Sans, DM_Mono, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { Suspense } from "react";
 import "./globals.css";
 import { cn } from "@/lib/utils";
@@ -25,9 +26,10 @@ const inter = Inter({
   display: "swap",
 });
 
-const aguafinaScript = Aguafina_Script({
-  weight: ["400"],
-  subsets: ["latin"],
+const austinPen = localFont({
+  src: "./fonts/AustinPenBold.ttf",
+  weight: "400",
+  style: "normal",
   variable: "--font-art-script",
   display: "swap",
 });
@@ -308,7 +310,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${dmMono.variable} ${aguafinaScript.variable} ${albertSans.variable} font-sans`}>
+    <html lang="en" suppressHydrationWarning className={`dark ${inter.variable} ${dmMono.variable} ${austinPen.variable} ${albertSans.variable} font-sans`}>
       <head>
         <meta name="color-scheme" content="light dark" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
