@@ -895,7 +895,7 @@ export default function ArtSiteView({
         color: palette.ink,
       }}
     >
-      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px: transparent + difference on main view, solid bg in detail/read overlay) */}
+      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px: transparent + high-contrast difference on main view, solid bg in detail/read overlay) */}
       <header
         className={`fixed inset-x-0 top-0 z-50 w-full transition-colors duration-200 ${
           activeDetailIdx !== null ? '' : 'mix-blend-difference'
@@ -905,7 +905,7 @@ export default function ArtSiteView({
             activeDetailIdx !== null ? palette.bg : 'transparent',
         }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-semibold uppercase tracking-[0.02em] text-[#FFFFFF] [filter:contrast(1.35)]">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
@@ -1020,11 +1020,18 @@ export default function ArtSiteView({
           {/* Micro-Description below masthead on the right (Zero Background) */}
           <div className="pointer-events-auto relative z-10 hidden px-4 pb-10 sm:block sm:pl-[46%] sm:pr-[3%] md:pl-[50%] md:pr-[4%] md:pb-16">
             <p
-              className="whitespace-pre-line font-sans text-[clamp(11px,1.25vw,16px)] font-light leading-[1.45] tracking-[0.01em]"
+              className="font-sans text-[clamp(11px,1.25vw,16px)] font-light leading-[1.45] tracking-[0.01em]"
               style={{ color: palette.ink }}
             >
-              {settings.art_intro ||
-                "Hi, I'm Adrian.\nI'm not a photographer, nor a designer.\nBut I've got taste.\nDon't take my word for it. Let's work together."}
+              Hi, I&apos;m Adrian. I&apos;m not a photographer, nor a designer.
+              But I&apos;ve got taste. Don&apos;t take my word for it.{' '}
+              <a
+                href={`mailto:${emailAddress}`}
+                className="underline underline-offset-[4px] transition-opacity hover:opacity-75"
+                style={{ color: palette.accent }}
+              >
+                Let&apos;s work together.
+              </a>
             </p>
           </div>
         </div>
@@ -1032,11 +1039,18 @@ export default function ArtSiteView({
         {/* Mobile placement for short description */}
         <div className="px-4 pb-4 sm:hidden">
           <p
-            className="whitespace-pre-line font-sans text-[12px] font-light leading-[1.5] tracking-[0.01em]"
+            className="font-sans text-[12px] font-light leading-[1.5] tracking-[0.01em]"
             style={{ color: palette.ink }}
           >
-            {settings.art_intro ||
-              "Hi, I'm Adrian.\nI'm not a photographer, nor a designer.\nBut I've got taste.\nDon't take my word for it. Let's work together."}
+            Hi, I&apos;m Adrian. I&apos;m not a photographer, nor a designer.
+            But I&apos;ve got taste. Don&apos;t take my word for it.{' '}
+            <a
+              href={`mailto:${emailAddress}`}
+              className="underline underline-offset-[4px] transition-opacity hover:opacity-75"
+              style={{ color: palette.accent }}
+            >
+              Let&apos;s work together.
+            </a>
           </p>
         </div>
       </section>

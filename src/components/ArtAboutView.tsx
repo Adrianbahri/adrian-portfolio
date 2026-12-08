@@ -77,7 +77,7 @@ export default function ArtAboutView({
         className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-semibold uppercase tracking-[0.02em] text-[#FFFFFF] [filter:contrast(1.35)]">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
