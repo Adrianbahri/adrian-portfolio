@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
 import { ART_SITE_URL, PRIMARY_SITE_URL } from '@/lib/sites';
 
-const title = '©Adrian — Creative Side & Visual Archive';
+const title = 'Adrian | Right Brain';
 const description =
   'A curated archive of visual design, documentary photography, editorial print, and motion direction.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(PRIMARY_SITE_URL),
   title: {
-    default: title,
-    template: '%s | ©Adrian',
+    absolute: title,
+    template: '%s | Right Brain',
   },
   description,
   keywords: [
-    'Adrian',
     'Adrian',
     'Dri4n',
     'Drian',
@@ -36,13 +35,13 @@ export const metadata: Metadata = {
     url: ART_SITE_URL,
     title,
     description,
-    siteName: '©Adrian · Creative Side',
+    siteName: 'Adrian | Right Brain',
     images: [
       {
         url: '/rightbrain/opengraph-image',
         width: 1200,
         height: 630,
-        alt: '©Adrian — Creative Side & Visual Archive',
+        alt: 'Adrian | Right Brain',
       },
     ],
   },

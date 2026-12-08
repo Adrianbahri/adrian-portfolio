@@ -7,7 +7,7 @@ import ArtAboutView, {
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'About | Adrian (Dri4n) Creative Archive',
+  title: 'About',
   description:
     'About Adrian (Dri4n), Creative Technologist, Visual Designer, and Media Producer based in Makassar, Indonesia.',
   alternates: {

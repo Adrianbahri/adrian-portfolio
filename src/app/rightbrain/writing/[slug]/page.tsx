@@ -158,10 +158,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await getCreativeArticle(slug);
   if (!article) {
-    return { title: 'Writing | Adrian (Dri4n)' };
+    return { title: 'Writing' };
   }
   return {
-    title: `${article.title} | Adrian (Dri4n)`,
+    title: article.title,
     description: article.description || article.title,
   };
 }
