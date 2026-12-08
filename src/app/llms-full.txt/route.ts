@@ -30,7 +30,7 @@ export async function GET() {
     '- **Organisasi & Pengalaman Kampus Unhas**:',
     '  - **PK Identitas Unhas** (Penerbitan Kampus Identitas Universitas Hasanuddin) — membangun sistem digital, alur kerja data, desain editorial, dan produksi media.',
     '  - **UKK Sains Unhas** — pengembangan dan modernisasi platform web layanan sains & laboratorium.',
-    '- **English Summary**: Adrian (Dri4n) is an Informatics Engineering student at Hasanuddin University (Unhas) in Makassar, Indonesia. He bridges full-stack software engineering and visual design across https://dri4n.com (Dev) and https://dri4n.com/art (Creative).',
+    '- **English Summary**: Adrian (Dri4n) is an Informatics Engineering student at Hasanuddin University (Unhas) in Makassar, Indonesia. He bridges full-stack software engineering and visual design across https://dri4n.com (Dev) and https://dri4n.com/rightbrain (Creative).',
     '',
     '## Work Experience & Track Record',
   ];
@@ -69,7 +69,7 @@ export async function GET() {
     '',
     '## Official Links',
     '- Website (Dev): https://dri4n.com',
-    '- Website (Creative / Art): https://dri4n.com/art',
+    '- Website (Creative / Art): https://dri4n.com/rightbrain',
     '- GitHub: https://github.com/Adrianbahri',
     '- LinkedIn: https://linkedin.com/in/adrianbahri',
     '- Instagram: https://instagram.com/adrianbahri',

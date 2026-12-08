@@ -16,12 +16,12 @@ export async function GET() {
   - Web Platform Developer Intern at **UKK Sains Unhas**
 - **Location**: Makassar, South Sulawesi, Indonesia
 - **Primary Website (Dev Portfolio)**: https://dri4n.com
-- **Creative Portfolio (Design, Photo, Video)**: https://dri4n.com/art
+- **Creative Portfolio (Design, Photo, Video)**: https://dri4n.com/rightbrain
 - **Full AI Dossier**: https://dri4n.com/llms-full.txt
 
 ## Key Sections
 - [Developer Portfolio & Index](https://dri4n.com): Full-stack engineering, Next.js, TypeScript, Bun, SQLite, Supabase, and system architecture.
-- [Creative Side — Visual Archive](https://dri4n.com/art): Brand & visual identity, editorial print design, documentary photography, and motion direction.
+- [Creative Side — Visual Archive](https://dri4n.com/rightbrain): Brand & visual identity, editorial print design, documentary photography, and motion direction.
 - [Selected Projects](https://dri4n.com/#work): Software engineering & digital platform case studies.
 - [Track Record & Experience](https://dri4n.com/#experience): Career timeline, technical roles, and competition honors.
 - [Writing & Essays](https://dri4n.com/#writing): Articles on AI, web engineering, design systems, and technology opinion.

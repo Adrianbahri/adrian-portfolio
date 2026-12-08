@@ -144,7 +144,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
     { name: 'Photography', href: '/setting/gallery', icon: ImageIcon },
     { name: 'Creative Showcase', href: '/setting/growth', icon: TrendingUp },
     { name: 'Print & Infografis', href: '/setting/magazines', icon: BookOpen },
-    { name: 'About (/art/about)', href: '/setting/creative', icon: User },
+    { name: 'About (/rightbrain/about)', href: '/setting/creative', icon: User },
   ];
 
   const activeLinks = mode === 'creative' ? creativeLinks : devLinks;
@@ -196,7 +196,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
                     Dri4n Studio
                   </span>
                   <span className="font-mono text-[10px] uppercase tracking-wider text-[#a1a1aa] truncate">
-                    {mode === 'creative' ? 'dri4n.com/art' : 'dri4n.com'}
+                    {mode === 'creative' ? 'dri4n.com/rightbrain' : 'dri4n.com'}
                   </span>
                 </span>
               )}
@@ -382,18 +382,18 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
           )}
         >
           <Link
-            href={mode === 'creative' ? '/art' : '/'}
+            href={mode === 'creative' ? '/rightbrain' : '/'}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={
               isCompact
                 ? mode === 'creative'
-                  ? 'Open dri4n.com/art'
+                  ? 'Open dri4n.com/rightbrain'
                   : 'Open dri4n.com'
                 : undefined
             }
             title={
-              mode === 'creative' ? 'Open dri4n.com/art' : 'Open dri4n.com'
+              mode === 'creative' ? 'Open dri4n.com/rightbrain' : 'Open dri4n.com'
             }
             className={cn(
               'flex items-center rounded-[6px] text-[#a1a1aa] hover:text-[#f1eee9] hover:bg-[#1a1a1d] text-[12.5px] transition-colors min-h-[44px] lg:min-h-[38px]',
@@ -404,7 +404,7 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
               <Globe size={15} aria-hidden="true" className="shrink-0" />
               {!isCompact && (
                 <span className="truncate">
-                  {mode === 'creative' ? 'Open dri4n.com/art' : 'Open dri4n.com'}
+                  {mode === 'creative' ? 'Open dri4n.com/rightbrain' : 'Open dri4n.com'}
                 </span>
               )}
             </span>
@@ -509,12 +509,12 @@ function AdminLayoutContent({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <Link
-              href={mode === 'creative' ? '/art' : '/'}
+              href={mode === 'creative' ? '/rightbrain' : '/'}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[6px] border border-[#27272a] bg-[#0e0e0f] font-mono text-[11px] text-[#a1a1aa] hover:text-[#f1eee9] hover:border-[#3f3f46] transition-colors"
             >
-              <span>{mode === 'creative' ? 'dri4n.com/art' : 'dri4n.com'}</span>
+              <span>{mode === 'creative' ? 'dri4n.com/rightbrain' : 'dri4n.com'}</span>
               <ExternalLink size={11} aria-hidden="true" />
             </Link>
           </div>

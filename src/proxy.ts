@@ -20,13 +20,20 @@ export default async function proxy(request: NextRequest) {
     return rewriteResponse
   }
 
-  // 2. Consolidate Art / Creative routes onto dri4n.com/art (redirect legacy art.dri4n.com & /creative)
+  // 2. Consolidate Art / Creative routes onto dri4n.com/rightbrain (redirect legacy art.dri4n.com, /art & /creative)
   if (artSite) {
     return NextResponse.redirect(new URL(ART_SITE_URL))
   }
 
+  if (pathname === '/art' || pathname.startsWith('/art/')) {
+    const targetPath = pathname.replace(/^\/art(\/|$)/, '/rightbrain$1')
+    const redirectUrl = new URL(targetPath, request.url)
+    redirectUrl.search = request.nextUrl.search
+    return NextResponse.redirect(redirectUrl, 308)
+  }
+
   if (pathname === '/creative' || pathname.startsWith('/creative/')) {
-    return NextResponse.redirect(new URL('/art', request.url))
+    return NextResponse.redirect(new URL('/rightbrain', request.url), 308)
   }
 
   // 3. Only run Supabase auth checks for /setting and /login

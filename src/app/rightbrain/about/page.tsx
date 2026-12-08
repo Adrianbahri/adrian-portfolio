@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   description:
     'About Adrian (Dri4n), Creative Technologist, Visual Designer, and Media Producer based in Makassar, Indonesia.',
   alternates: {
-    canonical: '/art/about',
+    canonical: '/rightbrain/about',
   },
 };
 

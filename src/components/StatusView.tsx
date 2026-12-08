@@ -22,7 +22,9 @@ export default function StatusView({ code, onReset }: StatusViewProps) {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const isCreative =
-    pathname.startsWith('/art') || pathname.startsWith('/creative');
+    pathname.startsWith('/rightbrain') ||
+    pathname.startsWith('/art') ||
+    pathname.startsWith('/creative');
 
   // Default Dark Mode everywhere unless user explicitly saved 'light'
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
@@ -95,7 +97,7 @@ export default function StatusView({ code, onReset }: StatusViewProps) {
           <div className="flex items-center justify-between px-3 py-2.5 md:grid md:h-[32px] md:grid-cols-2 md:px-[10px] md:py-0">
             <div className="flex items-center gap-4">
               <Link
-                href="/art"
+                href="/rightbrain"
                 className="underline-offset-[3px] hover:underline"
               >
                 ©ADRIAN
@@ -112,7 +114,7 @@ export default function StatusView({ code, onReset }: StatusViewProps) {
 
             <div className="flex items-center justify-end gap-4 md:justify-between">
               <Link
-                href="/art"
+                href="/rightbrain"
                 className="hidden md:inline-block underline-offset-[3px] hover:underline"
               >
                 ARCHIVE
@@ -173,7 +175,7 @@ export default function StatusView({ code, onReset }: StatusViewProps) {
                 </button>
               )}
               <Link
-                href="/art"
+                href="/rightbrain"
                 className="underline underline-offset-[3px] hover:opacity-75"
               >
                 RETURN TO ARCHIVE ↗
@@ -345,7 +347,7 @@ export default function StatusView({ code, onReset }: StatusViewProps) {
 
             <button
               type="button"
-              onClick={(e) => navigateWithCirclePortal('/art', router, e)}
+              onClick={(e) => navigateWithCirclePortal('/rightbrain', router, e)}
               className="inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[13px] transition-opacity hover:opacity-85"
               style={{
                 backgroundColor: 'var(--art-ground)',

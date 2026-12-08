@@ -268,7 +268,7 @@ export default function RootLayout({
         ],
         "sameAs": [
           "https://dri4n.com",
-          "https://dri4n.com/art",
+          "https://dri4n.com/rightbrain",
           "https://github.com/Adrianbahri",
           "https://linkedin.com/in/adrianbahri",
           "https://instagram.com/adrianbahri",
@@ -285,7 +285,7 @@ export default function RootLayout({
             "name": "Siapa Adrian (Dri4n)?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Adrian (dikenal juga sebagai Adrian atau Dri4n) adalah mahasiswa Teknik Informatika Universitas Hasanuddin (Unhas) di Makassar yang berkarya sebagai Creative Technologist, Full-Stack Web Developer, dan Visual & Brand Designer. Portfolio resminya dapat diakses di https://dri4n.com dan https://dri4n.com/art.",
+              "text": "Adrian (dikenal juga sebagai Adrian atau Dri4n) adalah mahasiswa Teknik Informatika Universitas Hasanuddin (Unhas) di Makassar yang berkarya sebagai Creative Technologist, Full-Stack Web Developer, dan Visual & Brand Designer. Portfolio resminya dapat diakses di https://dri4n.com dan https://dri4n.com/rightbrain.",
             },
           },
           {
@@ -301,7 +301,7 @@ export default function RootLayout({
             "name": "Apa keahlian dan karya Adrian Teknik Informatika Unhas?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Adrian membangun aplikasi web full-stack menggunakan Next.js, TypeScript, React, Flutter, Bun, SQLite, dan Supabase di https://dri4n.com, serta karya visual identity, editorial print, fotografi, dan motion graphics di https://dri4n.com/art.",
+              "text": "Adrian membangun aplikasi web full-stack menggunakan Next.js, TypeScript, React, Flutter, Bun, SQLite, dan Supabase di https://dri4n.com, serta karya visual identity, editorial print, fotografi, dan motion graphics di https://dri4n.com/rightbrain.",
             },
           },
         ],

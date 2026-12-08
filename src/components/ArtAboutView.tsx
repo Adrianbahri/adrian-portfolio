@@ -116,7 +116,7 @@ export default function ArtAboutView({
               <span>DEV</span>
             </button>
             <Link
-              href="/art"
+              href="/rightbrain"
               className="hidden sm:inline font-normal normal-case transition-opacity hover:opacity-75"
               style={{ color: palette.ink }}
             >
@@ -136,28 +136,28 @@ export default function ArtAboutView({
               className="hidden sm:flex items-center gap-4"
             >
               <Link
-                href="/art#photo"
+                href="/rightbrain#photo"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 PHOTO
               </Link>
               <Link
-                href="/art#media-production"
+                href="/rightbrain#media-production"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 MEDSOS
               </Link>
               <Link
-                href="/art#print-works"
+                href="/rightbrain#print-works"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 PRINT
               </Link>
               <Link
-                href="/art#writing"
+                href="/rightbrain#writing"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
@@ -191,7 +191,7 @@ export default function ArtAboutView({
       >
         <div className="mb-10 sm:hidden">
           <Link
-            href="/art"
+            href="/rightbrain"
             className="inline-flex items-center gap-1.5 font-mono text-[11px]"
             style={{ color: palette.inkMuted }}
           >

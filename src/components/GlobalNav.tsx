@@ -95,6 +95,7 @@ export default function GlobalNav() {
     pathname?.startsWith('/login') ||
     pathname?.startsWith('/reset-password') ||
     pathname?.startsWith('/maintenance') ||
+    pathname?.startsWith('/rightbrain') ||
     pathname?.startsWith('/art') ||
     isArtDomain ||
     (isMaintenanceHost && pathname && !shouldBypassMaintenance(pathname))

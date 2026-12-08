@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     'Motion Graphics',
   ],
   alternates: {
-    canonical: '/art',
+    canonical: '/rightbrain',
   },
   openGraph: {
     type: 'website',
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
     siteName: '©Adrian · Creative Side',
     images: [
       {
-        url: '/art/opengraph-image',
+        url: '/rightbrain/opengraph-image',
         width: 1200,
         height: 630,
         alt: '©Adrian — Creative Side & Visual Archive',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     title,
     description,
     creator: '@adrianbahri',
-    images: ['/art/opengraph-image'],
+    images: ['/rightbrain/opengraph-image'],
   },
 };
 

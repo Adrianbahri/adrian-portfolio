@@ -1,6 +1,6 @@
 export const PRIMARY_DOMAIN = 'dri4n.com';
 export const ART_DOMAIN = 'art.dri4n.com';
-export const ART_PATH = '/art';
+export const ART_PATH = '/rightbrain';
 
 export const PRIMARY_SITE_URL = `https://${PRIMARY_DOMAIN}`;
 export const ART_SITE_URL = `https://${PRIMARY_DOMAIN}${ART_PATH}`;

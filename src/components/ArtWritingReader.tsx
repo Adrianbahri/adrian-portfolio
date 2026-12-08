@@ -44,7 +44,7 @@ export default function ArtWritingReader({
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        router.push('/art#writing');
+        router.push('/rightbrain#writing');
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -117,14 +117,14 @@ export default function ArtWritingReader({
               <span>DEV</span>
             </button>
             <Link
-              href="/art"
+              href="/rightbrain"
               className="hidden sm:inline font-normal normal-case transition-opacity hover:opacity-75"
               style={{ color: palette.ink }}
             >
               Adrian (Dri4n)
             </Link>
             <Link
-              href="/art/about"
+              href="/rightbrain/about"
               className="hidden sm:inline transition-opacity hover:underline hover:underline-offset-[2px]"
               style={{ color: palette.inkMuted }}
             >
@@ -138,28 +138,28 @@ export default function ArtWritingReader({
               className="hidden sm:flex items-center gap-4"
             >
               <Link
-                href="/art#photo"
+                href="/rightbrain#photo"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 PHOTO
               </Link>
               <Link
-                href="/art#media-production"
+                href="/rightbrain#media-production"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 MEDSOS
               </Link>
               <Link
-                href="/art#print-works"
+                href="/rightbrain#print-works"
                 className="transition-opacity hover:underline hover:underline-offset-[2px]"
                 style={{ color: palette.inkMuted }}
               >
                 PRINT
               </Link>
               <Link
-                href="/art#writing"
+                href="/rightbrain#writing"
                 className="underline underline-offset-[2px]"
                 style={{ color: palette.ink }}
               >
@@ -188,7 +188,7 @@ export default function ArtWritingReader({
 
       {/* Floating Top-Right 30x30px Square Close Button -> Back to /art#writing */}
       <Link
-        href="/art#writing"
+        href="/rightbrain#writing"
         aria-label="Close article and return to writing list"
         className="fixed right-2.5 top-[38px] z-40 flex h-[30px] w-[30px] items-center justify-center rounded-none transition-opacity hover:opacity-80"
         style={{

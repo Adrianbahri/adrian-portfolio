@@ -621,7 +621,7 @@ export default function ArtSiteView({
       setTheme('dark');
     }
     router.prefetch('/');
-    const readyCap = window.setTimeout(() => signalPortalRouteReady('/art'), 320);
+    const readyCap = window.setTimeout(() => signalPortalRouteReady('/rightbrain'), 320);
     const unsub = subscribeThemeStorage((next) => setTheme(next));
     return () => {
       window.clearTimeout(readyCap);
@@ -672,7 +672,7 @@ export default function ArtSiteView({
       }
     } finally {
       setLoadingPhotos(false);
-      signalPortalRouteReady('/art');
+      signalPortalRouteReady('/rightbrain');
     }
   }, [initialPhotos.length]);
 
@@ -680,12 +680,12 @@ export default function ArtSiteView({
     if (initialPhotos.length > 0) {
       cachedPhotos = initialPhotos;
       setLoadingPhotos(false);
-      signalPortalRouteReady('/art');
+      signalPortalRouteReady('/rightbrain');
       return;
     }
     if (cachedPhotos && cachedPhotos.length > 0) {
       setLoadingPhotos(false);
-      signalPortalRouteReady('/art');
+      signalPortalRouteReady('/rightbrain');
       return;
     }
     fetchAllPhotos();
@@ -947,7 +947,7 @@ export default function ArtSiteView({
               Adrian (Dri4n)
             </span>
             <Link
-              href="/art/about"
+              href="/rightbrain/about"
               className="hidden sm:inline transition-opacity hover:underline hover:underline-offset-[2px]"
               style={{ color: palette.inkMuted }}
             >
@@ -2155,7 +2155,7 @@ export default function ArtSiteView({
                 ? 'rgba(242, 239, 233, 0.09)'
                 : 'rgba(20, 20, 19, 0.1)';
               const paperBg = isDark ? '#101010' : '#F8F6F1';
-              const href = `/art/writing/${encodeURIComponent(
+              const href = `/rightbrain/writing/${encodeURIComponent(
                 article.slug || article.id
               )}`;
 
@@ -2274,7 +2274,7 @@ export default function ArtSiteView({
 
             <div className="flex flex-wrap items-center gap-5 font-sans text-[13px] uppercase tracking-[0.02em]">
               <Link
-                href="/art/about"
+                href="/rightbrain/about"
                 className="underline underline-offset-[4px] transition-opacity hover:opacity-75"
                 style={{ color: palette.accent }}
               >

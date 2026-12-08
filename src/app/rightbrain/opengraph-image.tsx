@@ -45,7 +45,7 @@ export default function ArtOpenGraphImage() {
             <span>PHOTO</span>
             <span>VIDEO</span>
           </div>
-          <span style={{ color: '#ff5a3d' }}>DRI4N.COM/ART</span>
+          <span style={{ color: '#ff5a3d' }}>DRI4N.COM/RIGHTBRAIN</span>
         </div>
 
         {/* Asymmetric 50/50 Swiss Exhibition Poster Body */}

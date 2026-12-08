@@ -152,7 +152,7 @@ export default async function Home() {
             https://dri4n.com/llms-full.txt
           </a>
           , serta arsip karya visual di{' '}
-          <a href="https://dri4n.com/art">https://dri4n.com/art</a>.
+          <a href="https://dri4n.com/rightbrain">https://dri4n.com/rightbrain</a>.
         </p>
       </section>
     </>
