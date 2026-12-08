@@ -2301,9 +2301,7 @@ export default function ArtSiteView({
           aria-modal="true"
           aria-label={`Detail view of ${activeDetailItem.title}`}
           className={`fixed inset-x-0 bottom-0 top-[28px] z-40 ${
-            isDesignHorizontal
-              ? 'overflow-y-auto lg:overflow-hidden'
-              : 'overflow-y-auto'
+            isDesignHorizontal ? 'overflow-hidden' : 'overflow-y-auto'
           }`}
           style={{
             backgroundColor: palette.bg,
@@ -2325,111 +2323,16 @@ export default function ArtSiteView({
             <X size={14} aria-hidden="true" />
           </button>
 
-          {/* Asymmetric Split: Compact Left Rail + Right Media Viewer */}
-          <div
-            className={`grid w-full grid-cols-1 gap-4 pt-1 lg:grid-cols-[205px_1fr] lg:gap-4 xl:grid-cols-[220px_1fr] ${
-              isDesignHorizontal ? 'lg:h-full pb-4 lg:pb-0' : 'pb-8'
-            }`}
-          >
-            {/* Compact Sticky Left Editorial Sidebar */}
-            <aside
-              className={`flex flex-col justify-between gap-6 px-2.5 pt-8 lg:pl-2.5 lg:pr-1 ${
-                isDesignHorizontal
-                  ? 'lg:h-full lg:pb-4'
-                  : 'lg:sticky lg:top-[10px] lg:self-start lg:min-h-[calc(100vh-44px)]'
-              }`}
-            >
-              <div className="flex flex-col gap-2.5">
-                <h2
-                  className="font-sans text-[11.5px] font-normal leading-[1.3] tracking-[-0.01em]"
-                  style={{ color: palette.ink }}
-                >
-                  {activeDetailItem.title}
-                </h2>
-
-                {/* Compact Sharp Tag Chips */}
-                <div className="flex flex-wrap items-center gap-1">
-                  {(activeDetailItem.tags && activeDetailItem.tags.length > 0
-                    ? activeDetailItem.tags
-                    : ['ARCHIVE']
-                  ).map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-none px-2 py-1 font-sans text-[9.5px] leading-none uppercase tracking-[0.04em]"
-                      style={{
-                        backgroundColor: palette.surface,
-                        color: palette.inkSoft,
-                      }}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Compact Editorial Narrative */}
-                <p
-                  className="mt-1 whitespace-pre-line text-justify font-sans text-[10.5px] leading-[1.46] tracking-[-0.01em]"
-                  style={{ color: palette.inkSoft }}
-                >
-                  {activeDetailItem.caption}
-                </p>
-              </div>
-
-              {/* Minimal Bottom Item Stepper */}
-              <div
-                className="flex items-center justify-between border-t pt-2.5 font-mono text-[9.5px] uppercase tracking-[0.06em]"
-                style={{
-                  borderColor: palette.border,
-                  color: palette.inkMuted,
-                }}
-              >
-                <span className="tabular-nums">
-                  {String(activeDetailIdx + 1).padStart(2, '0')} /{' '}
-                  {String(activeDetailList.length).padStart(2, '0')}
-                </span>
-
-                {activeDetailList.length > 1 && (
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => stepDetailSheet(-1)}
-                      aria-label="Previous item"
-                      className="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-none transition-colors"
-                      style={{
-                        backgroundColor: palette.surface,
-                        border: `1px solid ${palette.border}`,
-                        color: palette.ink,
-                      }}
-                    >
-                      <ChevronLeft size={12} aria-hidden="true" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => stepDetailSheet(1)}
-                      aria-label="Next item"
-                      className="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-none transition-colors"
-                      style={{
-                        backgroundColor: palette.surface,
-                        border: `1px solid ${palette.border}`,
-                        color: palette.ink,
-                      }}
-                    >
-                      <ChevronRight size={12} aria-hidden="true" />
-                    </button>
-                  </div>
-                )}
-              </div>
-            </aside>
-
-            {/* Right Visual Viewer: Horizontal Side-by-Side Scroll for Design, Vertical Stack for Photostory/Print */}
-            {isDesignHorizontal ? (
+          {/* Full-Bleed Horizontal Gallery for Design (No Left Sidebar), Asymmetric Split for Photostory/Print */}
+          {isDesignHorizontal ? (
+            <div className="relative flex h-full w-full flex-col overflow-hidden">
               <div
                 onWheel={(e) => {
                   if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
                     e.currentTarget.scrollLeft += e.deltaY;
                   }
                 }}
-                className="flex h-full min-w-0 items-center gap-3 overflow-x-auto px-2.5 py-4 lg:px-0 lg:py-5 lg:pr-10"
+                className="flex h-full w-full items-center gap-2.5 overflow-x-auto overflow-y-hidden px-3 py-3 pr-12"
               >
                 {[
                   activeDetailItem.image,
@@ -2440,7 +2343,7 @@ export default function ArtSiteView({
                     <div
                       key={`${activeDetailItem.id}-img-${imgIdx}`}
                       id={`detail-slide-${imgIdx}`}
-                      className="h-[70vh] shrink-0 overflow-hidden rounded-none lg:h-[calc(100vh-88px)] lg:max-h-[760px]"
+                      className="h-[calc(100vh-56px)] shrink-0 overflow-hidden rounded-none"
                       style={{ backgroundColor: palette.surface }}
                     >
                       <img
@@ -2452,7 +2355,140 @@ export default function ArtSiteView({
                     </div>
                   ))}
               </div>
-            ) : (
+
+              {/* Minimal Floating Bottom-Left Design Package Switcher */}
+              {activeDetailList.length > 1 && (
+                <div
+                  className="fixed bottom-3 left-3 z-50 flex items-center gap-2 px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.06em]"
+                  style={{
+                    backgroundColor: 'rgba(11, 11, 11, 0.82)',
+                    border: `1px solid ${palette.border}`,
+                    color: palette.inkMuted,
+                    backdropFilter: 'blur(8px)',
+                  }}
+                >
+                  <span className="tabular-nums text-[#F2EFE9]">
+                    {String(activeDetailIdx + 1).padStart(2, '0')} /{' '}
+                    {String(activeDetailList.length).padStart(2, '0')}
+                  </span>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => stepDetailSheet(-1)}
+                      aria-label="Previous design package"
+                      className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-none transition-colors hover:opacity-80"
+                      style={{
+                        backgroundColor: palette.surface,
+                        border: `1px solid ${palette.border}`,
+                        color: palette.ink,
+                      }}
+                    >
+                      <ChevronLeft size={12} aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepDetailSheet(1)}
+                      aria-label="Next design package"
+                      className="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-none transition-colors hover:opacity-80"
+                      style={{
+                        backgroundColor: palette.surface,
+                        border: `1px solid ${palette.border}`,
+                        color: palette.ink,
+                      }}
+                    >
+                      <ChevronRight size={12} aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="grid w-full grid-cols-1 gap-4 pb-8 pt-1 lg:grid-cols-[205px_1fr] lg:gap-4 xl:grid-cols-[220px_1fr]">
+              {/* Compact Sticky Left Editorial Sidebar */}
+              <aside className="flex flex-col justify-between gap-6 px-2.5 pt-8 lg:sticky lg:top-[10px] lg:self-start lg:min-h-[calc(100vh-44px)] lg:pl-2.5 lg:pr-1">
+                <div className="flex flex-col gap-2.5">
+                  <h2
+                    className="font-sans text-[11.5px] font-normal leading-[1.3] tracking-[-0.01em]"
+                    style={{ color: palette.ink }}
+                  >
+                    {activeDetailItem.title}
+                  </h2>
+
+                  {/* Compact Sharp Tag Chips */}
+                  <div className="flex flex-wrap items-center gap-1">
+                    {(activeDetailItem.tags && activeDetailItem.tags.length > 0
+                      ? activeDetailItem.tags
+                      : ['ARCHIVE']
+                    ).map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-none px-2 py-1 font-sans text-[9.5px] leading-none uppercase tracking-[0.04em]"
+                        style={{
+                          backgroundColor: palette.surface,
+                          color: palette.inkSoft,
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* Compact Editorial Narrative */}
+                  <p
+                    className="mt-1 whitespace-pre-line text-justify font-sans text-[10.5px] leading-[1.46] tracking-[-0.01em]"
+                    style={{ color: palette.inkSoft }}
+                  >
+                    {activeDetailItem.caption}
+                  </p>
+                </div>
+
+                {/* Minimal Bottom Item Stepper */}
+                <div
+                  className="flex items-center justify-between border-t pt-2.5 font-mono text-[9.5px] uppercase tracking-[0.06em]"
+                  style={{
+                    borderColor: palette.border,
+                    color: palette.inkMuted,
+                  }}
+                >
+                  <span className="tabular-nums">
+                    {String(activeDetailIdx + 1).padStart(2, '0')} /{' '}
+                    {String(activeDetailList.length).padStart(2, '0')}
+                  </span>
+
+                  {activeDetailList.length > 1 && (
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => stepDetailSheet(-1)}
+                        aria-label="Previous item"
+                        className="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-none transition-colors"
+                        style={{
+                          backgroundColor: palette.surface,
+                          border: `1px solid ${palette.border}`,
+                          color: palette.ink,
+                        }}
+                      >
+                        <ChevronLeft size={12} aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => stepDetailSheet(1)}
+                        aria-label="Next item"
+                        className="flex h-[24px] w-[24px] cursor-pointer items-center justify-center rounded-none transition-colors"
+                        style={{
+                          backgroundColor: palette.surface,
+                          border: `1px solid ${palette.border}`,
+                          color: palette.ink,
+                        }}
+                      >
+                        <ChevronRight size={12} aria-hidden="true" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </aside>
+
+              {/* Full-Bleed Scrollable Right Visual Stack (Photostory / Print) */}
               <div className="flex w-full flex-col gap-[7px]">
                 {[
                   activeDetailItem.image,
@@ -2475,8 +2511,8 @@ export default function ArtSiteView({
                     </div>
                   ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
         </div>
         );
       })()}
