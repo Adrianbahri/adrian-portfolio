@@ -2037,40 +2037,59 @@ export default function ArtSiteView({
           </div>
         </section>
 
-        {/* ROW 06: WRITING — RULED-NOTEBOOK JOURNAL GRID (CREATIVE ONLY, CENTERED FILTER) */}
+        {/* ROW 06: WRITING — RULED-NOTEBOOK JOURNAL GRID */}
         <section
           id="writing"
-          aria-label="Creative writing archive"
-          className="mt-28 w-full px-5 sm:px-8 lg:px-10"
+          aria-labelledby="row-06-writing-heading"
+          className="mt-24 w-full px-5 sm:px-8 lg:px-10"
         >
-          {/* Centered Filter Tabs (All / Written / Edited) */}
-          <div className="mb-8 flex items-center justify-center gap-6 font-sans text-[14px] tracking-[-0.01em]">
-            {(
-              [
-                { key: 'all', label: 'All' },
-                { key: 'written', label: 'Written' },
-                { key: 'edited', label: 'Edited' },
-              ] as const
-            ).map(({ key, label }) => {
-              const isSelected = writingFilter === key;
-              return (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => {
-                    setWritingFilter(key);
-                    setWritingVisibleCount(12);
-                  }}
-                  className="cursor-pointer transition-opacity hover:opacity-80"
-                  style={{
-                    color: isSelected ? palette.ink : palette.inkMuted,
-                    fontWeight: isSelected ? 600 : 400,
-                  }}
-                >
-                  {label}
-                </button>
-              );
-            })}
+          {/* Section Header + Short Description (Left) & Filter Tabs (Right) */}
+          <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-[520px] space-y-1.5">
+              <h2
+                id="row-06-writing-heading"
+                className="font-sans text-[14px] font-normal tracking-[-0.01em]"
+                style={{ color: palette.inkMuted }}
+              >
+                Writing
+              </h2>
+              <p
+                className="font-sans text-[14px] font-light leading-[1.5] tracking-[-0.01em]"
+                style={{ color: palette.inkSoft }}
+              >
+                Essays, campus reporting, and editorial pieces — some written by
+                me, others edited along the way.
+              </p>
+            </div>
+
+            <div className="flex items-center gap-6 font-sans text-[13.5px] tracking-[-0.01em]">
+              {(
+                [
+                  { key: 'all', label: 'All' },
+                  { key: 'written', label: 'Written' },
+                  { key: 'edited', label: 'Edited' },
+                ] as const
+              ).map(({ key, label }) => {
+                const isSelected = writingFilter === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => {
+                      setWritingFilter(key);
+                      setWritingVisibleCount(12);
+                    }}
+                    className="cursor-pointer transition-opacity hover:opacity-80"
+                    style={{
+                      color: isSelected ? palette.ink : palette.inkMuted,
+                      fontWeight: isSelected ? 600 : 400,
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Compact Multi-Column Ruled-Notebook Paper Cards Grid (2 full rows of 6 on desktop + Load More) */}
