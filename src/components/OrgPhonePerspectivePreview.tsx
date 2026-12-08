@@ -98,12 +98,24 @@ function ScrollableOrgScreen({
         onScroll={handleScroll}
         className="org-persp-scroll h-full w-full overflow-y-auto overscroll-contain bg-black"
       >
-        <img
-          src={mediaUrl}
-          alt={alt}
-          className="block h-auto w-full select-none"
-          draggable={false}
-        />
+        <a
+          href={instagramUrl || '#'}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Open ${alt}`}
+          onClick={() => {
+            clearArmTimer();
+            setStatus('opened');
+          }}
+          className="block w-full cursor-pointer"
+        >
+          <img
+            src={mediaUrl}
+            alt={alt}
+            className="block h-auto w-full select-none"
+            draggable={false}
+          />
+        </a>
         <div className="flex flex-col items-center justify-center gap-2 border-t border-white/10 bg-[#0B0B0B] px-4 py-5 text-center">
           <p className="font-sans text-[11px] font-medium text-white/90">
             {status === 'arming'
