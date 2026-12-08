@@ -206,6 +206,7 @@ export default function ArtSiteView({
   const [writingFilter, setWritingFilter] = useState<
     'all' | 'written' | 'edited'
   >('all');
+  const [writingVisibleCount, setWritingVisibleCount] = useState(12);
 
   useEffect(() => {
     if (initialArticles.length > 0) return;
@@ -2060,7 +2061,10 @@ export default function ArtSiteView({
                 <button
                   key={key}
                   type="button"
-                  onClick={() => setWritingFilter(key)}
+                  onClick={() => {
+                    setWritingFilter(key);
+                    setWritingVisibleCount(12);
+                  }}
                   className="cursor-pointer transition-opacity hover:opacity-80"
                   style={{
                     color: isSelected ? palette.ink : palette.inkMuted,
@@ -2073,109 +2077,151 @@ export default function ArtSiteView({
             })}
           </div>
 
-          {/* Compact Multi-Column Ruled-Notebook Paper Cards Grid */}
-          <div className="grid w-full grid-cols-2 gap-x-[8px] gap-y-[18px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {(writingFilter === 'all'
-              ? articles
-              : articles.filter((a) => a.role === writingFilter)
-            ).map((article, aIdx) => {
-              const lineColor = isDark
-                ? 'rgba(242, 239, 233, 0.09)'
-                : 'rgba(20, 20, 19, 0.1)';
-              const paperBg = isDark ? '#101010' : '#F8F6F1';
-              const href = `/rightbrain/writing/${encodeURIComponent(
-                article.slug || article.id
-              )}`;
+          {/* Compact Multi-Column Ruled-Notebook Paper Cards Grid (2 full rows of 6 on desktop + Load More) */}
+          {(() => {
+            const filteredWriting =
+              writingFilter === 'all'
+                ? articles
+                : articles.filter((a) => a.role === writingFilter);
+            const visibleWriting = filteredWriting.slice(0, writingVisibleCount);
+            const remainingWriting =
+              filteredWriting.length - visibleWriting.length;
 
-              return (
-                <Link
-                  key={article.id}
-                  href={href}
-                  data-art-reveal
-                  className="art-reveal group flex flex-col text-left"
-                  style={{
-                    ['--reveal-delay' as string]: `${(aIdx % 6) * 55}ms`,
-                  }}
-                >
-                  <article
-                    className="relative flex aspect-[4/5] w-full flex-col overflow-hidden rounded-none"
-                    style={{
-                      backgroundColor: paperBg,
-                      backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 19px, ${lineColor} 19px, ${lineColor} 20px)`,
-                      backgroundPosition: '0 8px',
-                    }}
-                  >
-                    {article.coverImage && (
-                      <div
-                        className="relative h-[46%] w-full shrink-0 overflow-hidden rounded-none"
-                        style={{ backgroundColor: palette.surface }}
+            return (
+              <>
+                <div className="grid w-full grid-cols-2 gap-x-[8px] gap-y-[18px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                  {visibleWriting.map((article, aIdx) => {
+                    const lineColor = isDark
+                      ? 'rgba(242, 239, 233, 0.09)'
+                      : 'rgba(20, 20, 19, 0.1)';
+                    const paperBg = isDark ? '#101010' : '#F8F6F1';
+                    const href = `/rightbrain/writing/${encodeURIComponent(
+                      article.slug || article.id
+                    )}`;
+
+                    return (
+                      <Link
+                        key={article.id}
+                        href={href}
+                        className="group flex flex-col text-left animate-in fade-in duration-300"
+                        style={{
+                          animationDelay: `${(aIdx % 6) * 35}ms`,
+                        }}
                       >
-                        <img
-                          src={article.coverImage}
-                          alt={article.title}
-                          loading="lazy"
-                          className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
-                        />
-                      </div>
-                    )}
-
-                    <div
-                      className={`flex flex-1 flex-col justify-between px-3 pb-3 ${
-                        article.coverImage ? 'pt-2.5' : 'pt-6'
-                      }`}
-                    >
-                      <div className="space-y-1">
-                        <h3
-                          className="line-clamp-2 font-sans text-[12.5px] font-normal leading-[16.5px] tracking-[-0.015em] group-hover:underline group-hover:underline-offset-[2px]"
-                          style={{ color: palette.ink }}
+                        <article
+                          className="relative flex aspect-[4/5] w-full flex-col overflow-hidden rounded-none"
+                          style={{
+                            backgroundColor: paperBg,
+                            backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 19px, ${lineColor} 19px, ${lineColor} 20px)`,
+                            backgroundPosition: '0 8px',
+                          }}
                         >
-                          {article.title}
-                        </h3>
+                          {article.coverImage && (
+                            <div
+                              className="relative h-[46%] w-full shrink-0 overflow-hidden rounded-none"
+                              style={{ backgroundColor: palette.surface }}
+                            >
+                              <img
+                                src={article.coverImage}
+                                alt={article.title}
+                                loading="lazy"
+                                className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                              />
+                            </div>
+                          )}
 
-                        {article.excerpt && (
-                          <p
-                            className="line-clamp-3 font-sans text-[10.5px] leading-[14.5px] tracking-[-0.01em] opacity-60"
-                            style={{ color: palette.inkMuted }}
+                          <div
+                            className={`flex flex-1 flex-col justify-between px-3 pb-3 ${
+                              article.coverImage ? 'pt-2.5' : 'pt-6'
+                            }`}
                           >
-                            {article.excerpt}
-                          </p>
-                        )}
-                      </div>
+                            <div className="space-y-1">
+                              <h3
+                                className="line-clamp-2 font-sans text-[12.5px] font-normal leading-[16.5px] tracking-[-0.015em] group-hover:underline group-hover:underline-offset-[2px]"
+                                style={{ color: palette.ink }}
+                              >
+                                {article.title}
+                              </h3>
 
-                      <span
-                        className="self-end font-sans text-[10px] leading-none tracking-[-0.01em]"
-                        style={{ color: palette.inkSoft }}
+                              {article.excerpt && (
+                                <p
+                                  className="line-clamp-3 font-sans text-[10.5px] leading-[14.5px] tracking-[-0.01em] opacity-60"
+                                  style={{ color: palette.inkMuted }}
+                                >
+                                  {article.excerpt}
+                                </p>
+                              )}
+                            </div>
+
+                            <span
+                              className="self-end font-sans text-[10px] leading-none tracking-[-0.01em]"
+                              style={{ color: palette.inkSoft }}
+                            >
+                              {article.role === 'edited'
+                                ? 'Edited by Adrian'
+                                : '-Adrian'}
+                            </span>
+                          </div>
+                        </article>
+
+                        <span
+                          className="mt-1.5 font-sans text-[10.5px] tracking-[-0.01em]"
+                          style={{ color: palette.inkMuted }}
+                        >
+                          {article.date}
+                        </span>
+                      </Link>
+                    );
+                  })}
+
+                  {writingFilter !== 'all' && filteredWriting.length === 0 && (
+                    <p
+                      className="col-span-full py-12 font-mono text-[11px] uppercase tracking-[0.08em]"
+                      style={{ color: palette.inkMuted }}
+                    >
+                      Belum ada tulisan di kategori{' '}
+                      {writingFilter === 'edited' ? 'Edited' : 'Written'}. Tandai
+                      di /setting/articles.
+                    </p>
+                  )}
+                </div>
+
+                {(remainingWriting > 0 || writingVisibleCount > 12) && (
+                  <div className="mt-6 flex items-center justify-center gap-3">
+                    {remainingWriting > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setWritingVisibleCount((prev) => prev + 12)
+                        }
+                        className="cursor-pointer border px-4 py-2 font-sans text-[11px] uppercase tracking-[0.08em] transition-colors hover:opacity-80"
+                        style={{
+                          borderColor: palette.borderStrong,
+                          color: palette.ink,
+                          backgroundColor: palette.surface,
+                        }}
                       >
-                        {article.role === 'edited'
-                          ? 'Edited by Adrian'
-                          : '-Adrian'}
-                      </span>
-                    </div>
-                  </article>
-
-                  <span
-                    className="mt-1.5 font-sans text-[10.5px] tracking-[-0.01em]"
-                    style={{ color: palette.inkMuted }}
-                  >
-                    {article.date}
-                  </span>
-                </Link>
-              );
-            })}
-
-              {writingFilter !== 'all' &&
-                articles.filter((a) => a.role === writingFilter).length ===
-                  0 && (
-                  <p
-                    className="col-span-full py-12 font-mono text-[11px] uppercase tracking-[0.08em]"
-                    style={{ color: palette.inkMuted }}
-                  >
-                    Belum ada tulisan di kategori{' '}
-                    {writingFilter === 'edited' ? 'Edited' : 'Written'}. Tandai
-                    di /setting/articles.
-                  </p>
+                        Load more ({remainingWriting})
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setWritingVisibleCount(12)}
+                        className="cursor-pointer border px-4 py-2 font-sans text-[11px] uppercase tracking-[0.08em] transition-colors hover:opacity-80"
+                        style={{
+                          borderColor: palette.border,
+                          color: palette.inkMuted,
+                          backgroundColor: 'transparent',
+                        }}
+                      >
+                        Show less
+                      </button>
+                    )}
+                  </div>
                 )}
-          </div>
+              </>
+            );
+          })()}
         </section>
 
         {/* Minimal Swiss Closing CTA (Opens About Page) */}
