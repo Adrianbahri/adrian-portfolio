@@ -108,7 +108,7 @@ export const DEFAULT_MEDIA_SHOWCASE: MediaShowcaseConfig = {
       title: 'SulawesiPos',
       subtitle: 'Media Production & Content Producer',
       description:
-        'Produced and scaled digital news content for SulawesiPos.com (Jawa Pos Group), turning daily regional reporting into high-retention short-form and long-form video across TikTok and YouTube.',
+        'SulawesiPos is a new media outlet under Jawa Pos Group. I still remember when it first launched and I was called in as a final-year student to build their social media from zero — literally zero. Over time it grew on its own, or maybe because of the work. Everything here was tailored to the audience, by the way.',
       metrics: [
         { label: 'Total Views', value: '134.8M', note: '' },
         { label: 'Followers', value: '100.8K+', note: '' },
@@ -144,7 +144,7 @@ export const DEFAULT_MEDIA_SHOWCASE: MediaShowcaseConfig = {
       title: 'SulawesiPos',
       subtitle: 'Media Production & Content Producer',
       description:
-        'Produced and scaled digital news content for SulawesiPos.com (Jawa Pos Group), turning daily regional reporting into high-retention short-form and long-form video across TikTok and YouTube.',
+        'SulawesiPos is a new media outlet under Jawa Pos Group. I still remember when it first launched and I was called in as a final-year student to build their social media from zero — literally zero. Over time it grew on its own, or maybe because of the work. Everything here was tailored to the audience, by the way.',
       metrics: [
         { label: 'Total Views', value: '7.49M', note: '' },
         { label: 'Subscribers', value: '+14.2K', note: '' },
