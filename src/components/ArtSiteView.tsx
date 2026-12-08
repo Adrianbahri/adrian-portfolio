@@ -1507,83 +1507,114 @@ export default function ArtSiteView({
                 </div>
               )}
 
-              {/* MODE 2: DESIGN — Row 1 = Theme A Slides, Row 2 = Theme B Slides (4 full 4:5 + 1/4 faded peek for slide 5+) */}
-              {identitasMode === 'design' && (
-                <div
-                  key={`id-des-pair-${designSlotAIdx}-${designSlotBIdx}`}
-                  className="flex w-full flex-col gap-[7px] animate-in fade-in duration-300"
-                >
-                  {activeDesignRows.map(({ theme: des, themeIdx }) => {
-                    const allSlides = [
-                      des.image,
-                      ...(des.extraImages || []),
-                    ].filter(Boolean);
-                    const mainSlides = allSlides.slice(0, 4);
-                    const peekSlide =
-                      allSlides.length > 4 ? allSlides[4] : null;
-                    const extraCount = Math.max(0, allSlides.length - 4);
+              {/* MODE 2: DESIGN — Continuous Auto-Flowing 2-Row Stream (Click anywhere -> /rightbrain/design) */}
+              {identitasMode === 'design' && (() => {
+                const allFlowSlides = identitasDesigns.flatMap((des) =>
+                  [des.image, ...(des.extraImages || [])]
+                    .filter(Boolean)
+                    .slice(0, 4)
+                    .map((url, sIdx) => ({
+                      key: `${des.id}-${sIdx}`,
+                      url,
+                      title: des.title,
+                    }))
+                );
+                const splitPoint = Math.ceil(allFlowSlides.length / 2);
+                const topSlides =
+                  allFlowSlides.length > 1
+                    ? allFlowSlides.slice(0, splitPoint)
+                    : allFlowSlides;
+                const bottomSlides =
+                  allFlowSlides.length > 1
+                    ? allFlowSlides.slice(splitPoint)
+                    : allFlowSlides;
 
-                    return (
-                      <div
-                        key={des.id}
-                        className={`grid w-full gap-[7px] ${
-                          peekSlide
-                            ? 'grid-cols-[1fr_1fr_1fr_1fr_0.28fr]'
-                            : 'grid-cols-4'
-                        }`}
-                      >
-                        {mainSlides.map((slideUrl, sIdx) => (
-                          <button
-                            key={`${des.id}-slide-${sIdx}`}
-                            type="button"
-                            onClick={() => {
-                              setTargetSlideIdx(sIdx);
-                              setDesignLightboxIdx(themeIdx);
-                            }}
-                            aria-label={`View ${des.title} slide ${sIdx + 1}`}
-                            className="group relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-none text-left"
+                const topTrack = [...topSlides, ...topSlides];
+                const bottomTrack = [...bottomSlides, ...bottomSlides];
+
+                return (
+                  <Link
+                    key="id-design-flowing-stream"
+                    href="/rightbrain/design"
+                    aria-label="Open full Design Archive list"
+                    className="group block w-full cursor-pointer space-y-[8px] overflow-hidden animate-in fade-in duration-300"
+                  >
+                    <style>{`
+                      @keyframes identitasDesignFlowLeft {
+                        0% { transform: translate3d(0, 0, 0); }
+                        100% { transform: translate3d(-50%, 0, 0); }
+                      }
+                      @keyframes identitasDesignFlowRight {
+                        0% { transform: translate3d(-50%, 0, 0); }
+                        100% { transform: translate3d(0, 0, 0); }
+                      }
+                      .identitas-flow-left {
+                        display: flex;
+                        width: max-content;
+                        animation: identitasDesignFlowLeft 95s linear infinite;
+                        will-change: transform;
+                      }
+                      .identitas-flow-right {
+                        display: flex;
+                        width: max-content;
+                        animation: identitasDesignFlowRight 105s linear infinite;
+                        will-change: transform;
+                      }
+                      .group:hover .identitas-flow-left,
+                      .group:hover .identitas-flow-right {
+                        animation-play-state: paused;
+                      }
+                      @media (prefers-reduced-motion: reduce) {
+                        .identitas-flow-left,
+                        .identitas-flow-right {
+                          animation: none !important;
+                          transform: none !important;
+                        }
+                      }
+                    `}</style>
+
+                    {/* Row 1: Continuous Flowing Stream */}
+                    <div className="w-full overflow-hidden">
+                      <div className="identitas-flow-left">
+                        {topTrack.map((item, idx) => (
+                          <div
+                            key={`top-${item.key}-${idx}`}
+                            className="mr-[7px] aspect-[4/5] w-[142px] shrink-0 overflow-hidden rounded-none sm:w-[164px] lg:w-[176px]"
                             style={{ backgroundColor: palette.surface }}
                           >
                             <img
-                              src={slideUrl}
-                              alt={`${des.title} slide ${sIdx + 1}`}
-                              loading="eager"
-                              className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                              src={item.url}
+                              alt={item.title}
+                              loading={idx < 8 ? 'eager' : 'lazy'}
+                              className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                             />
-                          </button>
+                          </div>
                         ))}
+                      </div>
+                    </div>
 
-                        {/* 1/4-Width Faded Peek Slot when Theme has >4 Slides */}
-                        {peekSlide && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setTargetSlideIdx(4);
-                              setDesignLightboxIdx(themeIdx);
-                            }}
-                            aria-label={`View ${extraCount} more slides in ${des.title}`}
-                            className="group relative block h-full w-full cursor-pointer overflow-hidden rounded-none text-left"
+                    {/* Row 2: Continuous Flowing Stream (Opposite Direction) */}
+                    <div className="w-full overflow-hidden">
+                      <div className="identitas-flow-right">
+                        {bottomTrack.map((item, idx) => (
+                          <div
+                            key={`bot-${item.key}-${idx}`}
+                            className="mr-[7px] aspect-[4/5] w-[142px] shrink-0 overflow-hidden rounded-none sm:w-[164px] lg:w-[176px]"
                             style={{ backgroundColor: palette.surface }}
                           >
                             <img
-                              src={peekSlide}
-                              alt={`${des.title} more slides`}
-                              className="block h-full w-full object-cover object-left opacity-45 transition-opacity duration-300 group-hover:opacity-75"
+                              src={item.url}
+                              alt={item.title}
+                              loading={idx < 8 ? 'eager' : 'lazy'}
+                              className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
                             />
-                            <div
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0"
-                              style={{
-                                background: `linear-gradient(to right, transparent 0%, ${palette.bg} 95%)`,
-                              }}
-                            />
-                          </button>
-                        )}
+                          </div>
+                        ))}
                       </div>
-                    );
-                  })}
-                </div>
-              )}
+                    </div>
+                  </Link>
+                );
+              })()}
 
               {/* MODE 3: DOCUMENTER — Wide 16:9 YouTube Player Canvas */}
               {identitasMode === 'documenter' && (
@@ -1733,93 +1764,23 @@ export default function ArtSiteView({
                     );
                   })}
 
-                {identitasMode === 'design' &&
-                  identitasDesigns.map((des, idx) => {
-                    const markerSlot: 0 | 1 | null =
-                      idx === designSlotAIdx
-                        ? 0
-                        : identitasDesigns.length > 1 && idx === designSlotBIdx
-                        ? 1
-                        : null;
-                    const isShown = markerSlot !== null;
-                    const isDragTarget =
-                      draggedMarker !== null && dragOverIdx === idx;
-                    return (
-                      <div
-                        key={des.id}
-                        onDragOver={(e) => {
-                          e.preventDefault();
-                          if (dragOverIdx !== idx) setDragOverIdx(idx);
-                        }}
-                        onDragLeave={() => {
-                          if (dragOverIdx === idx) setDragOverIdx(null);
-                        }}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          if (draggedMarker !== null) {
-                            dropMarkerOnIndex('design', draggedMarker, idx);
-                          }
-                          setDraggedMarker(null);
-                          setDragOverIdx(null);
-                        }}
-                        className="flex items-center gap-2.5 py-0.5 transition-all"
-                        style={{
-                          borderLeft: isDragTarget
-                            ? `2px solid ${palette.accent}`
-                            : '2px solid transparent',
-                          paddingLeft: isDragTarget ? '8px' : '0px',
-                        }}
-                      >
-                        {markerSlot !== null && (
-                          <span
-                            draggable
-                            onDragStart={(e) => {
-                              setDraggedMarker(markerSlot);
-                              e.dataTransfer.effectAllowed = 'move';
-                              e.dataTransfer.setData(
-                                'text/plain',
-                                String(markerSlot)
-                              );
-                            }}
-                            onDragEnd={() => {
-                              setDraggedMarker(null);
-                              setDragOverIdx(null);
-                            }}
-                            title={`Geser 0${markerSlot + 1} ke judul lain untuk mengganti baris ${markerSlot + 1}`}
-                            className="inline-flex shrink-0 cursor-grab select-none items-center rounded-none px-1.5 py-0.5 font-mono text-[10.5px] font-semibold leading-none tabular-nums active:cursor-grabbing"
-                            style={{
-                              backgroundColor: palette.accent,
-                              color: palette.accentInk,
-                            }}
-                          >
-                            0{markerSlot + 1}
-                          </span>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (isShown) {
-                              setTargetSlideIdx(0);
-                              setDesignLightboxIdx(idx);
-                            } else {
-                              selectDesignIndependent(idx);
-                            }
-                          }}
-                          className="min-w-0 flex-1 cursor-pointer truncate text-left transition-opacity hover:opacity-100"
-                          style={{
-                            color:
-                              isShown || isDragTarget
-                                ? palette.ink
-                                : palette.inkMuted,
-                            opacity: isShown || isDragTarget ? 1 : 0.42,
-                          }}
-                        >
-                          {des.title}
-                        </button>
-                      </div>
-                    );
-                  })}
+                {identitasMode === 'design' && (
+                  <div className="flex flex-col items-start gap-2 pt-2">
+                    <p
+                      className="font-mono text-[10.5px] uppercase tracking-[0.1em]"
+                      style={{ color: palette.inkMuted }}
+                    >
+                      {identitasDesigns.length} DESIGN PACKAGES · CLICK STREAM TO BROWSE
+                    </p>
+                    <Link
+                      href="/rightbrain/design"
+                      className="font-sans text-[12px] uppercase tracking-[0.08em] underline underline-offset-[4px] transition-opacity hover:opacity-75"
+                      style={{ color: palette.accent }}
+                    >
+                      VIEW ALL DESIGNS ({identitasDesigns.length}) →
+                    </Link>
+                  </div>
+                )}
 
                 {identitasMode === 'documenter' &&
                   identitasDocs.map((doc, idx) => {
