@@ -1056,7 +1056,7 @@ export default function ArtSiteView({
       </section>
 
       {/* Main Swiss-Industrialist Canvas */}
-      <main id="main-content" className="w-full pb-20">
+      <main id="main-content" className="w-full pb-8">
         {/* ROW 01: 2-COLUMN WIDE SWISS PHOTOGRAPHY GALLERY (ALL PHOTOS) */}
         <section
           id="photo"
@@ -2239,9 +2239,9 @@ export default function ArtSiteView({
         <section
           aria-label="About and contact prompt"
           data-art-reveal
-          className="art-reveal mt-28 w-full px-5 sm:px-8 lg:px-10"
+          className="art-reveal mt-14 w-full px-5 sm:px-8 lg:px-10"
         >
-          <div className="flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-end">
+          <div className="flex flex-col items-start justify-between gap-4 py-5 sm:flex-row sm:items-end">
             <div className="max-w-[460px] space-y-2">
               <p
                 className="font-mono text-[10.5px] uppercase tracking-[0.12em]"
@@ -2281,14 +2281,21 @@ export default function ArtSiteView({
 
         {/* Minimal Swiss Footer */}
         <footer
-          className="mt-20 flex flex-wrap items-center justify-between gap-3 border-t px-2.5 pt-5 font-sans text-[12px] uppercase tracking-[-0.34px] sm:px-3"
+          className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t px-2.5 pt-4 font-sans text-[12px] uppercase tracking-[-0.34px] sm:px-3"
           style={{
             borderColor: palette.border,
             color: palette.inkMuted,
           }}
         >
           <span>© {new Date().getFullYear()} ADRIAN (DRI4N)</span>
-          <span>MAKASSAR, ID · CREATIVE ARCHIVE</span>
+          <a
+            href="https://www.google.com/maps/place/Makassar"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-opacity hover:underline hover:underline-offset-[3px] hover:opacity-80"
+          >
+            MAKASSAR, ID
+          </a>
         </footer>
       </main>
 
