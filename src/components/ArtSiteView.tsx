@@ -1765,13 +1765,7 @@ export default function ArtSiteView({
                   })}
 
                 {identitasMode === 'design' && (
-                  <div className="flex flex-col items-start gap-2 pt-2">
-                    <p
-                      className="font-mono text-[10.5px] uppercase tracking-[0.1em]"
-                      style={{ color: palette.inkMuted }}
-                    >
-                      {identitasDesigns.length} DESIGN PACKAGES · CLICK STREAM TO BROWSE
-                    </p>
+                  <div className="pt-2">
                     <Link
                       href="/rightbrain/design"
                       className="font-sans text-[12px] uppercase tracking-[0.08em] underline underline-offset-[4px] transition-opacity hover:opacity-75"
