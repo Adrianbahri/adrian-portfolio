@@ -895,12 +895,12 @@ export default function ArtSiteView({
         color: palette.ink,
       }}
     >
-      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with difference/negative blend) */}
+      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with full-strength difference/negative blend) */}
       <header
         className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px] text-white">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
@@ -908,17 +908,17 @@ export default function ArtSiteView({
                 navigateWithCirclePortal('/', router, e);
               }}
               data-cursor-label="dev"
-              className="inline-flex cursor-pointer items-center gap-1 text-white/75 transition-opacity hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1 text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
             >
               <ArrowLeft size={10} aria-hidden="true" />
               <span>DEV</span>
             </button>
-            <span className="hidden sm:inline font-normal normal-case text-white">
+            <span className="hidden sm:inline font-medium normal-case text-[#FFFFFF]">
               Adrian (Dri4n)
             </span>
             <Link
               href="/rightbrain/about"
-              className="hidden sm:inline text-white/75 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
+              className="hidden sm:inline text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
             >
               ABOUT
             </Link>
@@ -935,10 +935,10 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('photo');
                 }}
-                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
+                className={`text-[#FFFFFF] hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'photo'
-                    ? 'text-white underline underline-offset-[2px]'
-                    : 'text-white/70'
+                    ? 'underline underline-offset-[2px]'
+                    : ''
                 }`}
               >
                 PHOTO
@@ -949,10 +949,10 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('medsos');
                 }}
-                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
+                className={`text-[#FFFFFF] hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'medsos'
-                    ? 'text-white underline underline-offset-[2px]'
-                    : 'text-white/70'
+                    ? 'underline underline-offset-[2px]'
+                    : ''
                 }`}
               >
                 MEDSOS
@@ -963,10 +963,10 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('print');
                 }}
-                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
+                className={`text-[#FFFFFF] hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'print'
-                    ? 'text-white underline underline-offset-[2px]'
-                    : 'text-white/70'
+                    ? 'underline underline-offset-[2px]'
+                    : ''
                 }`}
               >
                 PRINT
@@ -977,10 +977,10 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('writing');
                 }}
-                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
+                className={`text-[#FFFFFF] hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'writing'
-                    ? 'text-white underline underline-offset-[2px]'
-                    : 'text-white/70'
+                    ? 'underline underline-offset-[2px]'
+                    : ''
                 }`}
               >
                 WRITING

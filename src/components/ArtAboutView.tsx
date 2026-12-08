@@ -72,28 +72,28 @@ export default function ArtAboutView({
         color: palette.ink,
       }}
     >
-      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with difference/negative blend) */}
+      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with full-strength difference/negative blend) */}
       <header
         className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
         style={{ backgroundColor: 'transparent' }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px] text-white">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={(e) => navigateWithCirclePortal('/', router, e)}
-              className="inline-flex cursor-pointer items-center gap-1 text-white/75 transition-opacity hover:text-white"
+              className="inline-flex cursor-pointer items-center gap-1 text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
             >
               <ArrowLeft size={10} aria-hidden="true" />
               <span>DEV</span>
             </button>
             <Link
               href="/rightbrain"
-              className="hidden sm:inline font-normal normal-case text-white transition-opacity hover:opacity-75"
+              className="hidden sm:inline font-medium normal-case text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
             >
               Adrian (Dri4n)
             </Link>
-            <span className="hidden sm:inline text-white underline underline-offset-[2px]">
+            <span className="hidden sm:inline text-[#FFFFFF] underline underline-offset-[2px]">
               ABOUT
             </span>
           </div>
@@ -105,25 +105,25 @@ export default function ArtAboutView({
             >
               <Link
                 href="/rightbrain#photo"
-                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
+                className="text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
               >
                 PHOTO
               </Link>
               <Link
                 href="/rightbrain#media-production"
-                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
+                className="text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
               >
                 MEDSOS
               </Link>
               <Link
                 href="/rightbrain#print-works"
-                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
+                className="text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
               >
                 PRINT
               </Link>
               <Link
                 href="/rightbrain#writing"
-                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
+                className="text-[#FFFFFF] hover:underline hover:underline-offset-[2px]"
               >
                 WRITING
               </Link>
