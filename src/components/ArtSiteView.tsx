@@ -1023,8 +1023,19 @@ export default function ArtSiteView({
               className="font-sans text-[clamp(11px,1.25vw,16px)] font-light leading-[1.45] tracking-[0.01em]"
               style={{ color: palette.ink }}
             >
-              Hi, I&apos;m Adrian. I&apos;m not a photographer, nor a designer.
-              But I&apos;ve got taste. Don&apos;t take my word for it.{' '}
+              Hi, I&apos;m Adrian. Not a photographer, not a designer, but
+              I&apos;ve got taste. Some people call me{' '}
+              <a
+                href="https://www.google.com/search?q=palugada+adalah&hl=id"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="italic underline decoration-dotted underline-offset-[4px] transition-opacity hover:opacity-75"
+                style={{ color: palette.ink }}
+              >
+                palugada
+              </a>
+              . Funny, but they&apos;re not entirely wrong. Don&apos;t take my
+              word for it.{' '}
               <a
                 href={`mailto:${emailAddress}`}
                 className="underline underline-offset-[4px] transition-opacity hover:opacity-75"
@@ -1042,8 +1053,19 @@ export default function ArtSiteView({
             className="font-sans text-[12px] font-light leading-[1.5] tracking-[0.01em]"
             style={{ color: palette.ink }}
           >
-            Hi, I&apos;m Adrian. I&apos;m not a photographer, nor a designer.
-            But I&apos;ve got taste. Don&apos;t take my word for it.{' '}
+            Hi, I&apos;m Adrian. Not a photographer, not a designer, but
+            I&apos;ve got taste. Some people call me{' '}
+            <a
+              href="https://www.google.com/search?q=palugada+adalah&hl=id"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="italic underline decoration-dotted underline-offset-[4px] transition-opacity hover:opacity-75"
+              style={{ color: palette.ink }}
+            >
+              palugada
+            </a>
+            . Funny, but they&apos;re not entirely wrong. Don&apos;t take my
+            word for it.{' '}
             <a
               href={`mailto:${emailAddress}`}
               className="underline underline-offset-[4px] transition-opacity hover:opacity-75"
