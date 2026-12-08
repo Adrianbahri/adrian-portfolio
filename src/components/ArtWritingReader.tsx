@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, X } from 'lucide-react';
 import { navigateWithCirclePortal } from '@/lib/portalTransition';
+import { supabase } from '@/lib/supabase';
 
 export interface CreativeArticleDetail {
   id: string;
@@ -18,12 +19,96 @@ export interface CreativeArticleDetail {
 }
 
 export default function ArtWritingReader({
-  article,
+  initialArticle,
+  slug,
 }: {
-  article: CreativeArticleDetail;
+  initialArticle: CreativeArticleDetail | null;
+  slug: string;
 }) {
   const router = useRouter();
   const theme = 'dark' as const;
+  const [article, setArticle] = useState<CreativeArticleDetail | null>(
+    initialArticle
+  );
+  const [loading, setLoading] = useState(!initialArticle);
+
+  useEffect(() => {
+    if (initialArticle) {
+      setArticle(initialArticle);
+      setLoading(false);
+      return;
+    }
+
+    let mounted = true;
+    const decodedSlug = decodeURIComponent(slug || '').trim();
+
+    (async () => {
+      try {
+        let rows: any[] | null = null;
+        const { data: exactData } = await supabase
+          .from('articles')
+          .select('*')
+          .eq('slug', decodedSlug);
+        if (exactData && exactData.length > 0) {
+          rows = exactData;
+        } else {
+          const { data: allData } = await supabase
+            .from('articles')
+            .select('*')
+            .order('created_at', { ascending: false });
+          rows = allData;
+        }
+
+        const match = (rows || []).find(
+          (r: any) =>
+            String(r.slug || '').trim() === decodedSlug ||
+            String(r.id || '').trim() === decodedSlug
+        );
+
+        if (mounted && match) {
+          const tagsText = Array.isArray(match.tags)
+            ? match.tags.join(' ')
+            : String(match.tags || '');
+          const roleHaystack =
+            `${match.category || ''} ${tagsText} ${match.author || ''}`.toLowerCase();
+          const isEdited =
+            roleHaystack.includes('edited') ||
+            roleHaystack.includes('editor') ||
+            roleHaystack.includes('sunting');
+
+          setArticle({
+            id: String(match.id),
+            slug: String(match.slug || match.id),
+            title: String(match.title || 'Untitled'),
+            description: match.description
+              ? String(match.description)
+              : undefined,
+            content: String(match.content || match.description || ''),
+            coverImage: String(
+              match.img || match.cover_image || match.image_url || ''
+            ).trim(),
+            role: isEdited ? 'edited' : 'written',
+            date: match.date
+              ? String(match.date)
+              : match.created_at
+              ? new Date(match.created_at).toLocaleDateString('en-US', {
+                  month: 'long',
+                  year: 'numeric',
+                })
+              : 'November, 2026',
+          });
+        }
+      } catch (err) {
+        console.error('Client article load error:', err);
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [initialArticle, slug]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -56,9 +141,9 @@ export default function ArtWritingReader({
         accent: '#D95B08',
       };
 
-  const isHtmlContent = /<\/?[a-z][\s\S]*>/i.test(article.content || '');
+  const isHtmlContent = /<\/?[a-z][\s\S]*>/i.test(article?.content || '');
   const plainParagraphs = !isHtmlContent
-    ? (article.content || article.description || '')
+    ? (article?.content || article?.description || '')
         .split(/\n{2,}/)
         .map((p) => p.trim())
         .filter(Boolean)
@@ -155,6 +240,42 @@ export default function ArtWritingReader({
         id="main-content"
         className="w-full px-5 pb-28 pt-24 sm:px-8 sm:pt-32 lg:px-10"
       >
+        {loading ? (
+          <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2 md:gap-0 animate-pulse">
+            <div className="flex flex-col md:items-end md:pr-[84px] lg:pr-[111px]">
+              <div className="mb-6 aspect-[3/4] w-full max-w-[300px] bg-white/10" />
+              <div className="h-4 w-48 bg-white/10" />
+            </div>
+            <div className="max-w-[500px] space-y-4">
+              <div className="h-4 w-full bg-white/10" />
+              <div className="h-4 w-5/6 bg-white/10" />
+              <div className="h-4 w-full bg-white/5" />
+              <div className="h-4 w-4/5 bg-white/5" />
+            </div>
+          </div>
+        ) : !article ? (
+          <div className="mx-auto max-w-[540px] py-16 space-y-4">
+            <p
+              className="font-mono text-[11px] uppercase tracking-[0.12em]"
+              style={{ color: palette.inkMuted }}
+            >
+              404 / ARTICLE NOT FOUND
+            </p>
+            <h1
+              className="font-sans text-[24px] font-normal tracking-[-0.02em]"
+              style={{ color: palette.ink }}
+            >
+              Tulisan tidak ditemukan.
+            </h1>
+            <Link
+              href="/rightbrain#writing"
+              className="inline-block font-sans text-[12px] uppercase tracking-[0.08em] underline underline-offset-[4px]"
+              style={{ color: palette.accent }}
+            >
+              ← Kembali ke Writing Archive
+            </Link>
+          </div>
+        ) : (
         <div className="grid w-full grid-cols-1 gap-10 md:grid-cols-2 md:gap-0">
           {/* Left Sticky Column: Square Sharp Cover Above Uppercase Right-Aligned Title */}
           <aside className="flex flex-col md:sticky md:top-[112px] md:self-start md:items-end md:pr-[84px] md:text-right lg:pr-[111px]">
@@ -206,6 +327,7 @@ export default function ArtWritingReader({
             )}
           </article>
         </div>
+        )}
       </main>
     </div>
   );

@@ -173,8 +173,5 @@ export default async function ArtWritingDetailPage({
 }) {
   const { slug } = await params;
   const article = await getCreativeArticle(slug);
-  if (!article) {
-    notFound();
-  }
-  return <ArtWritingReader article={article} />;
+  return <ArtWritingReader initialArticle={article} slug={slug} />;
 }

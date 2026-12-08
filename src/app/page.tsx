@@ -47,7 +47,13 @@ export default async function Home() {
     projects = projRows;
     experiences = expRows;
     achievements = achRows;
-    articles = artRows;
+    articles = artRows.filter((a: any) => {
+      const tagsText = Array.isArray(a.tags)
+        ? a.tags.join(' ')
+        : String(a.tags || '');
+      const hay = `${a.category || ''} ${tagsText}`.toLowerCase();
+      return !hay.includes('creative');
+    });
   } catch (e) {
     console.error('Error fetching SSR data for dri4n.com:', e);
   }
