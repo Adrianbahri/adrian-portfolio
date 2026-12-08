@@ -2145,8 +2145,8 @@ export default function ArtSiteView({
             })}
           </div>
 
-          {/* Full-Width 4-Column Ruled-Notebook Paper Cards Grid */}
-          <div className="grid w-full grid-cols-2 gap-x-[8px] gap-y-[22px] sm:grid-cols-3 lg:grid-cols-4">
+          {/* Compact Multi-Column Ruled-Notebook Paper Cards Grid */}
+          <div className="grid w-full grid-cols-2 gap-x-[8px] gap-y-[18px] sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {(writingFilter === 'all'
               ? articles
               : articles.filter((a) => a.role === writingFilter)
@@ -2166,20 +2166,20 @@ export default function ArtSiteView({
                   data-art-reveal
                   className="art-reveal group flex flex-col text-left"
                   style={{
-                    ['--reveal-delay' as string]: `${(aIdx % 4) * 65}ms`,
+                    ['--reveal-delay' as string]: `${(aIdx % 6) * 55}ms`,
                   }}
                 >
                   <article
-                    className="relative flex aspect-[3/4] w-full flex-col overflow-hidden rounded-none"
+                    className="relative flex aspect-[4/5] w-full flex-col overflow-hidden rounded-none"
                     style={{
                       backgroundColor: paperBg,
-                      backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 21px, ${lineColor} 21px, ${lineColor} 22px)`,
-                      backgroundPosition: '0 10px',
+                      backgroundImage: `repeating-linear-gradient(to bottom, transparent 0px, transparent 19px, ${lineColor} 19px, ${lineColor} 20px)`,
+                      backgroundPosition: '0 8px',
                     }}
                   >
                     {article.coverImage && (
                       <div
-                        className="relative h-[42%] w-full shrink-0 overflow-hidden rounded-none"
+                        className="relative h-[46%] w-full shrink-0 overflow-hidden rounded-none"
                         style={{ backgroundColor: palette.surface }}
                       >
                         <img
@@ -2192,13 +2192,13 @@ export default function ArtSiteView({
                     )}
 
                     <div
-                      className={`flex flex-1 flex-col justify-between px-4 pb-4 ${
-                        article.coverImage ? 'pt-3.5' : 'pt-10'
+                      className={`flex flex-1 flex-col justify-between px-3 pb-3 ${
+                        article.coverImage ? 'pt-2.5' : 'pt-6'
                       }`}
                     >
-                      <div className="space-y-1.5">
+                      <div className="space-y-1">
                         <h3
-                          className="line-clamp-3 font-sans text-[14px] font-normal leading-[19.5px] tracking-[-0.015em] group-hover:underline group-hover:underline-offset-[2px]"
+                          className="line-clamp-2 font-sans text-[12.5px] font-normal leading-[16.5px] tracking-[-0.015em] group-hover:underline group-hover:underline-offset-[2px]"
                           style={{ color: palette.ink }}
                         >
                           {article.title}
@@ -2206,7 +2206,7 @@ export default function ArtSiteView({
 
                         {article.excerpt && (
                           <p
-                            className="line-clamp-3 font-sans text-[11px] leading-[16.5px] tracking-[-0.01em] opacity-60"
+                            className="line-clamp-3 font-sans text-[10.5px] leading-[14.5px] tracking-[-0.01em] opacity-60"
                             style={{ color: palette.inkMuted }}
                           >
                             {article.excerpt}
