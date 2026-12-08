@@ -8,7 +8,7 @@ import {
 } from '@/lib/identitasShowcase';
 import RightbrainDesignListView from '@/components/RightbrainDesignListView';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Design Archive',
@@ -20,7 +20,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RightbrainDesignPage() {
-  let designs: IdentitasDesignItem[] = [];
+  let initialSettings: Record<string, string> = {};
+  let initialDesigns: IdentitasDesignItem[] = [];
 
   try {
     const [settingsRows, designThemeRows] = await Promise.all([
@@ -36,7 +37,7 @@ export default async function RightbrainDesignPage() {
       }>('design_themes', 'select=*&order=created_at.desc'),
     ]);
 
-    const settingsMap = settingsRows.reduce(
+    initialSettings = settingsRows.reduce(
       (acc: Record<string, string>, item) => {
         acc[item.key] = item.value;
         return acc;
@@ -44,16 +45,23 @@ export default async function RightbrainDesignPage() {
       {}
     );
 
-    const parsed = parseIdentitasShowcase(settingsMap.identitas_showcase);
+    const parsed = parseIdentitasShowcase(initialSettings.identitas_showcase);
     const legacy = mapDesignThemesToIdentitasDesigns(designThemeRows);
 
-    designs =
+    initialDesigns =
       isDefaultMockDesigns(parsed.designs) && legacy.length > 0
         ? legacy
-        : parsed.designs;
+        : !isDefaultMockDesigns(parsed.designs)
+        ? parsed.designs
+        : legacy;
   } catch (e) {
     console.error('Error fetching designs for /rightbrain/design:', e);
   }
 
-  return <RightbrainDesignListView designs={designs} />;
+  return (
+    <RightbrainDesignListView
+      initialDesigns={initialDesigns}
+      initialSettings={initialSettings}
+    />
+  );
 }

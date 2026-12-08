@@ -4,11 +4,19 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import type { IdentitasDesignItem } from '@/lib/identitasShowcase';
+import {
+  isDefaultMockDesigns,
+  mapDesignThemesToIdentitasDesigns,
+  parseIdentitasShowcase,
+  type IdentitasDesignItem,
+} from '@/lib/identitasShowcase';
+import { useSiteSettings } from '@/hooks/useSiteSettings';
+import { supabase } from '@/lib/supabase';
 import { navigateWithCirclePortal } from '@/lib/portalTransition';
 
 interface RightbrainDesignListViewProps {
-  designs: IdentitasDesignItem[];
+  initialDesigns: IdentitasDesignItem[];
+  initialSettings?: Record<string, string>;
 }
 
 type DesignCategoryFilter = 'all' | 'infografis' | 'banner';
@@ -25,11 +33,46 @@ const palette = {
 };
 
 export default function RightbrainDesignListView({
-  designs,
+  initialDesigns,
+  initialSettings,
 }: RightbrainDesignListViewProps) {
   const router = useRouter();
+  const { settings } = useSiteSettings(initialSettings);
+  const [legacyDesigns, setLegacyDesigns] =
+    useState<IdentitasDesignItem[]>(initialDesigns);
   const [filter, setFilter] = useState<DesignCategoryFilter>('all');
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const { data } = await supabase
+          .from('design_themes')
+          .select('*')
+          .order('created_at', { ascending: false });
+        if (mounted && data && data.length > 0) {
+          setLegacyDesigns(mapDesignThemesToIdentitasDesigns(data as any[]));
+        }
+      } catch {
+        // ignore fallback error
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const designs = useMemo(() => {
+    const parsed = parseIdentitasShowcase(settings.identitas_showcase);
+    if (!isDefaultMockDesigns(parsed.designs) && parsed.designs.length > 0) {
+      return parsed.designs;
+    }
+    if (legacyDesigns.length > 0) {
+      return legacyDesigns;
+    }
+    return initialDesigns;
+  }, [settings.identitas_showcase, legacyDesigns, initialDesigns]);
 
   const filteredDesigns = useMemo(() => {
     if (filter === 'all') return designs;
