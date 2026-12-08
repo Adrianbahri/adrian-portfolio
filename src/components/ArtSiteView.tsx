@@ -2057,8 +2057,10 @@ export default function ArtSiteView({
                 className="font-sans text-[14px] font-light leading-[1.5] tracking-[-0.01em]"
                 style={{ color: palette.inkSoft }}
               >
-                Essays, campus reporting, and editorial pieces — some written by
-                me, others edited along the way.
+                I write, too, by the way. My writing can be a little messy, and
+                sometimes my thoughts don&apos;t quite flow. I&apos;m not a
+                literature student, but I&apos;d like to think I can still give
+                AI a run for its money. Haha.
               </p>
             </div>
 
