@@ -2187,19 +2187,15 @@ export default function ArtSiteView({
                 </div>
 
                 {(remainingWriting > 0 || writingVisibleCount > 12) && (
-                  <div className="mt-6 flex items-center justify-center gap-3">
+                  <div className="mt-7 flex items-center justify-center">
                     {remainingWriting > 0 ? (
                       <button
                         type="button"
                         onClick={() =>
                           setWritingVisibleCount((prev) => prev + 12)
                         }
-                        className="cursor-pointer border px-4 py-2 font-sans text-[11px] uppercase tracking-[0.08em] transition-colors hover:opacity-80"
-                        style={{
-                          borderColor: palette.borderStrong,
-                          color: palette.ink,
-                          backgroundColor: palette.surface,
-                        }}
+                        className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.12em] underline underline-offset-[4px] transition-opacity hover:opacity-70"
+                        style={{ color: palette.accent }}
                       >
                         Load more ({remainingWriting})
                       </button>
@@ -2207,12 +2203,8 @@ export default function ArtSiteView({
                       <button
                         type="button"
                         onClick={() => setWritingVisibleCount(12)}
-                        className="cursor-pointer border px-4 py-2 font-sans text-[11px] uppercase tracking-[0.08em] transition-colors hover:opacity-80"
-                        style={{
-                          borderColor: palette.border,
-                          color: palette.inkMuted,
-                          backgroundColor: 'transparent',
-                        }}
+                        className="cursor-pointer font-sans text-[11px] uppercase tracking-[0.12em] underline underline-offset-[4px] transition-opacity hover:opacity-70"
+                        style={{ color: palette.inkMuted }}
                       >
                         Show less
                       </button>
