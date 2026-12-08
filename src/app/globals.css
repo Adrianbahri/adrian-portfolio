@@ -337,15 +337,15 @@ input:-webkit-autofill:active {
   -webkit-mask-image: linear-gradient(
     to right,
     transparent 0%,
-    #000 18%,
-    #000 82%,
+    #000 14%,
+    #000 86%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to right,
     transparent 0%,
-    #000 18%,
-    #000 82%,
+    #000 14%,
+    #000 86%,
     transparent 100%
   );
 }
@@ -353,15 +353,19 @@ input:-webkit-autofill:active {
 .art-marquee-track-left {
   display: flex;
   width: max-content;
-  animation: art-marquee-inward-left 26s linear infinite;
+  animation: art-marquee-inward-left 44s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .art-marquee-track-right {
   display: flex;
   width: max-content;
-  animation: art-marquee-inward-right 26s linear infinite;
+  animation: art-marquee-inward-right 44s linear infinite;
   will-change: transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .art-marquee-viewport:hover .art-marquee-track-left,

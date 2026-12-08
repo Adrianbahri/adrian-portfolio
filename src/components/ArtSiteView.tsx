@@ -1570,17 +1570,38 @@ export default function ArtSiteView({
                         0% { transform: translate3d(-50%, 0, 0); }
                         100% { transform: translate3d(0, 0, 0); }
                       }
+                      .identitas-flow-viewport {
+                        overflow: hidden;
+                        -webkit-mask-image: linear-gradient(
+                          to right,
+                          transparent 0%,
+                          #000 6%,
+                          #000 94%,
+                          transparent 100%
+                        );
+                        mask-image: linear-gradient(
+                          to right,
+                          transparent 0%,
+                          #000 6%,
+                          #000 94%,
+                          transparent 100%
+                        );
+                      }
                       .identitas-flow-left {
                         display: flex;
                         width: max-content;
-                        animation: identitasDesignFlowLeft 95s linear infinite;
+                        animation: identitasDesignFlowLeft 125s linear infinite;
                         will-change: transform;
+                        backface-visibility: hidden;
+                        -webkit-backface-visibility: hidden;
                       }
                       .identitas-flow-right {
                         display: flex;
                         width: max-content;
-                        animation: identitasDesignFlowRight 105s linear infinite;
+                        animation: identitasDesignFlowRight 135s linear infinite;
                         will-change: transform;
+                        backface-visibility: hidden;
+                        -webkit-backface-visibility: hidden;
                       }
                       .group:hover .identitas-flow-left,
                       .group:hover .identitas-flow-right {
@@ -1596,7 +1617,7 @@ export default function ArtSiteView({
                     `}</style>
 
                     {/* Row 1: Continuous Flowing Stream */}
-                    <div className="w-full overflow-hidden">
+                    <div className="identitas-flow-viewport w-full">
                       <div className="identitas-flow-left">
                         {topTrack.map((item, idx) => (
                           <div
@@ -1616,7 +1637,7 @@ export default function ArtSiteView({
                     </div>
 
                     {/* Row 2: Continuous Flowing Stream (Opposite Direction) */}
-                    <div className="w-full overflow-hidden">
+                    <div className="identitas-flow-viewport w-full">
                       <div className="identitas-flow-right">
                         {bottomTrack.map((item, idx) => (
                           <div
