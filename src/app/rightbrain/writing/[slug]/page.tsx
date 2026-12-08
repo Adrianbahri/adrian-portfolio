@@ -5,7 +5,7 @@ import ArtWritingReader, {
   type CreativeArticleDetail,
 } from '@/components/ArtWritingReader';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
   'note-1': {
@@ -89,15 +89,28 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
 };
 
 async function getCreativeArticle(
-  slug: string
+  rawSlug: string
 ): Promise<CreativeArticleDetail | null> {
+  const slug = decodeURIComponent(rawSlug || '').trim();
   try {
-    const rows = await fetchPublicTable<Record<string, any>>(
+    // 1. Direct lightweight query by slug (no-store so newly imported articles never 404)
+    let rows = await fetchPublicTable<Record<string, any>>(
       'articles',
-      'select=*&order=created_at.desc'
+      `select=*&slug=eq.${encodeURIComponent(slug)}`,
+      { noStore: true }
     );
+    // 2. Fallback to full list match by slug or id
+    if (rows.length === 0) {
+      rows = await fetchPublicTable<Record<string, any>>(
+        'articles',
+        'select=*&order=created_at.desc',
+        { noStore: true }
+      );
+    }
     const match = rows.find(
-      (r) => String(r.slug || '') === slug || String(r.id || '') === slug
+      (r) =>
+        String(r.slug || '').trim() === slug ||
+        String(r.id || '').trim() === slug
     );
     if (match) {
       const tagsText = Array.isArray(match.tags)

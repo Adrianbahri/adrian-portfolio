@@ -50,7 +50,8 @@ export async function uploadPortfolioAsset(
  */
 export async function fetchPublicTable<T = any>(
   table: string,
-  query = 'select=*'
+  query = 'select=*',
+  opts?: { noStore?: boolean }
 ): Promise<T[]> {
   const baseUrl = (
     process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
@@ -66,11 +67,12 @@ export async function fetchPublicTable<T = any>(
     };
     if (anonKey) {
       headers.apikey = anonKey;
+      headers.Authorization = `Bearer ${anonKey}`;
     }
     const res = await fetch(url, {
       method: 'GET',
       headers,
-      next: { revalidate: 60 },
+      ...(opts?.noStore ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
     });
     if (!res.ok) {
       console.error(`[fetchPublicTable] ${table} failed: HTTP ${res.status}`);
