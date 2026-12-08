@@ -1012,14 +1012,14 @@ export default function ArtSiteView({
             Drian
           </h1>
 
-          {/* Micro-Description below masthead on the right (Clean Sans Uppercase, Zero Background) */}
+          {/* Micro-Description below masthead on the right (Zero Background) */}
           <div className="pointer-events-auto relative z-10 hidden px-4 pb-10 sm:block sm:pl-[46%] sm:pr-[3%] md:pl-[50%] md:pr-[4%] md:pb-16">
             <p
-              className="font-sans text-[clamp(10px,1.2vw,16px)] font-light leading-[1.35] uppercase tracking-[0.025em]"
+              className="whitespace-pre-line font-sans text-[clamp(11px,1.25vw,16px)] font-light leading-[1.45] tracking-[0.01em]"
               style={{ color: palette.ink }}
             >
               {settings.art_intro ||
-                'A COMPLETE SINGLE-PAGE ARCHIVE OF VISUAL DESIGN, PRINT & INFOGRAPHICS, VIDEO DIRECTION, PHOTOGRAPHY, AND SOCIAL MEDIA GROWTH BY ADRIAN (DRI4N). SCROLL THROUGH EVERY DISCIPLINE BELOW.'}
+                "Hi, I'm Adrian.\nI'm not a photographer, nor a designer.\nBut I've got taste.\nDon't take my word for it. Let's work together."}
             </p>
           </div>
         </div>
@@ -1027,11 +1027,11 @@ export default function ArtSiteView({
         {/* Mobile placement for short description */}
         <div className="px-4 pb-4 sm:hidden">
           <p
-            className="font-sans text-[11px] font-light leading-[1.45] uppercase tracking-[0.025em]"
+            className="whitespace-pre-line font-sans text-[12px] font-light leading-[1.5] tracking-[0.01em]"
             style={{ color: palette.ink }}
           >
             {settings.art_intro ||
-              'A COMPLETE SINGLE-PAGE ARCHIVE OF VISUAL DESIGN, PRINT & INFOGRAPHICS, VIDEO DIRECTION, PHOTOGRAPHY, AND SOCIAL MEDIA GROWTH BY ADRIAN (DRI4N).'}
+              "Hi, I'm Adrian.\nI'm not a photographer, nor a designer.\nBut I've got taste.\nDon't take my word for it. Let's work together."}
           </p>
         </div>
       </section>
