@@ -2279,12 +2279,18 @@ export default function ArtSiteView({
       </main>
 
       {/* Asymmetric Split Editorial Detail View (Shared by Photostory & Identitas Design 4:5 Grid) */}
-      {activeDetailItem && activeDetailIdx !== null && (
+      {activeDetailItem && activeDetailIdx !== null && (() => {
+        const isDesignHorizontal = designLightboxIdx !== null;
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={`Detail view of ${activeDetailItem.title}`}
-          className="fixed inset-x-0 bottom-0 top-[28px] z-40 overflow-y-auto"
+          className={`fixed inset-x-0 bottom-0 top-[28px] z-40 ${
+            isDesignHorizontal
+              ? 'overflow-y-auto lg:overflow-hidden'
+              : 'overflow-y-auto'
+          }`}
           style={{
             backgroundColor: palette.bg,
             color: palette.ink,
@@ -2305,10 +2311,20 @@ export default function ArtSiteView({
             <X size={14} aria-hidden="true" />
           </button>
 
-          {/* Asymmetric Split: Compact Left Rail + Full-Bleed Scrollable Multi-Image Right Stack */}
-          <div className="grid w-full grid-cols-1 gap-4 pb-8 pt-1 lg:grid-cols-[205px_1fr] lg:gap-4 xl:grid-cols-[220px_1fr]">
+          {/* Asymmetric Split: Compact Left Rail + Right Media Viewer */}
+          <div
+            className={`grid w-full grid-cols-1 gap-4 pt-1 lg:grid-cols-[205px_1fr] lg:gap-4 xl:grid-cols-[220px_1fr] ${
+              isDesignHorizontal ? 'lg:h-full pb-4 lg:pb-0' : 'pb-8'
+            }`}
+          >
             {/* Compact Sticky Left Editorial Sidebar */}
-            <aside className="flex flex-col justify-between gap-6 px-2.5 pt-8 lg:sticky lg:top-[10px] lg:self-start lg:min-h-[calc(100vh-44px)] lg:pl-2.5 lg:pr-1">
+            <aside
+              className={`flex flex-col justify-between gap-6 px-2.5 pt-8 lg:pl-2.5 lg:pr-1 ${
+                isDesignHorizontal
+                  ? 'lg:h-full lg:pb-4'
+                  : 'lg:sticky lg:top-[10px] lg:self-start lg:min-h-[calc(100vh-44px)]'
+              }`}
+            >
               <div className="flex flex-col gap-2.5">
                 <h2
                   className="font-sans text-[11.5px] font-normal leading-[1.3] tracking-[-0.01em]"
@@ -2391,32 +2407,65 @@ export default function ArtSiteView({
               </div>
             </aside>
 
-            {/* Full-Bleed Scrollable Right Visual Stack (1..N images in exact carousel order) */}
-            <div className="flex w-full flex-col gap-[7px]">
-              {[
-                activeDetailItem.image,
-                ...(activeDetailItem.extraImages || []),
-              ]
-                .filter(Boolean)
-                .map((imgSrc, imgIdx) => (
-                  <div
-                    key={`${activeDetailItem.id}-img-${imgIdx}`}
-                    id={`detail-slide-${imgIdx}`}
-                    className="w-full overflow-hidden rounded-none"
-                    style={{ backgroundColor: palette.surface }}
-                  >
-                    <img
-                      src={imgSrc}
-                      alt={`${activeDetailItem.title} frame ${imgIdx + 1}`}
-                      loading={imgIdx <= targetSlideIdx + 1 ? 'eager' : 'lazy'}
-                      className="block h-auto w-full object-cover"
-                    />
-                  </div>
-                ))}
-            </div>
+            {/* Right Visual Viewer: Horizontal Side-by-Side Scroll for Design, Vertical Stack for Photostory/Print */}
+            {isDesignHorizontal ? (
+              <div
+                onWheel={(e) => {
+                  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    e.currentTarget.scrollLeft += e.deltaY;
+                  }
+                }}
+                className="flex h-full min-w-0 items-center gap-3 overflow-x-auto px-2.5 py-4 lg:px-0 lg:py-5 lg:pr-10"
+              >
+                {[
+                  activeDetailItem.image,
+                  ...(activeDetailItem.extraImages || []),
+                ]
+                  .filter(Boolean)
+                  .map((imgSrc, imgIdx) => (
+                    <div
+                      key={`${activeDetailItem.id}-img-${imgIdx}`}
+                      id={`detail-slide-${imgIdx}`}
+                      className="h-[70vh] shrink-0 overflow-hidden rounded-none lg:h-[calc(100vh-88px)] lg:max-h-[760px]"
+                      style={{ backgroundColor: palette.surface }}
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${activeDetailItem.title} frame ${imgIdx + 1}`}
+                        loading={imgIdx <= targetSlideIdx + 2 ? 'eager' : 'lazy'}
+                        className="block h-full w-auto max-w-none object-contain"
+                      />
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <div className="flex w-full flex-col gap-[7px]">
+                {[
+                  activeDetailItem.image,
+                  ...(activeDetailItem.extraImages || []),
+                ]
+                  .filter(Boolean)
+                  .map((imgSrc, imgIdx) => (
+                    <div
+                      key={`${activeDetailItem.id}-img-${imgIdx}`}
+                      id={`detail-slide-${imgIdx}`}
+                      className="w-full overflow-hidden rounded-none"
+                      style={{ backgroundColor: palette.surface }}
+                    >
+                      <img
+                        src={imgSrc}
+                        alt={`${activeDetailItem.title} frame ${imgIdx + 1}`}
+                        loading={imgIdx <= targetSlideIdx + 1 ? 'eager' : 'lazy'}
+                        className="block h-auto w-full object-cover"
+                      />
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
