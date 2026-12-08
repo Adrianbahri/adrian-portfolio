@@ -75,8 +75,8 @@ export default function ArtWritingReader({
     >
       {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, WRITING active) */}
       <header
-        className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
-        style={{ backgroundColor: 'transparent' }}
+        className="fixed inset-x-0 top-0 z-50 w-full"
+        style={{ backgroundColor: palette.bg }}
       >
         <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
           <div className="flex items-center gap-3.5">

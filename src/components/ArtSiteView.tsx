@@ -895,10 +895,15 @@ export default function ArtSiteView({
         color: palette.ink,
       }}
     >
-      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with full-strength difference/negative blend) */}
+      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px: transparent + difference on main view, solid bg in detail/read overlay) */}
       <header
-        className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
-        style={{ backgroundColor: 'transparent' }}
+        className={`fixed inset-x-0 top-0 z-50 w-full transition-colors duration-200 ${
+          activeDetailIdx !== null ? '' : 'mix-blend-difference'
+        }`}
+        style={{
+          backgroundColor:
+            activeDetailIdx !== null ? palette.bg : 'transparent',
+        }}
       >
         <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-medium uppercase tracking-[-0.2px] text-[#FFFFFF]">
           <div className="flex items-center gap-3.5">
