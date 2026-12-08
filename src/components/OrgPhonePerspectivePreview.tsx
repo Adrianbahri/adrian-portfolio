@@ -272,10 +272,11 @@ export default function OrgPhonePerspectivePreview({
           overflow: hidden;
         }
         .org-flip-face-back {
-          transform: rotateY(180deg);
+          transform: rotateY(180deg) translateZ(1px);
         }
         .arjuna-mascot-sticker {
-          filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.45));
+          filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.85))
+            drop-shadow(0 14px 26px rgba(0, 0, 0, 0.7));
         }
         .org-persp-scroll {
           scrollbar-width: none;
@@ -342,6 +343,13 @@ export default function OrgPhonePerspectivePreview({
             : 'scale(0.82) translateY(14px)',
         }}
       >
+        <div
+          className="pointer-events-none absolute inset-2 -z-10 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(0,0,0,0.58) 0%, rgba(0,0,0,0.22) 48%, transparent 74%)',
+          }}
+        />
         <img
           src="/images/arjuna-mascot.gif"
           alt=""
@@ -361,6 +369,13 @@ export default function OrgPhonePerspectivePreview({
             : 'scale(0.82) translateY(14px)',
         }}
       >
+        <div
+          className="pointer-events-none absolute inset-2 -z-10 rounded-full"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(0,0,0,0.62) 0%, rgba(0,0,0,0.24) 48%, transparent 74%)',
+          }}
+        />
         <img
           src="/images/kknt-mascot.gif"
           alt=""
