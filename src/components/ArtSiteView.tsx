@@ -38,11 +38,6 @@ import {
 } from '@/lib/printShowcase';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 import {
-  applyThemePreference,
-  runThemeTransition,
-  subscribeThemeStorage,
-} from '@/lib/themeTransition';
-import {
   navigateWithCirclePortal,
   signalPortalRouteReady,
 } from '@/lib/portalTransition';
@@ -187,7 +182,7 @@ export default function ArtSiteView({
   const router = useRouter();
   const { settings } = useSiteSettings(initialSettings);
 
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const theme = 'dark' as const;
   const [photos, setPhotos] = useState<IndustrialPhotoItem[]>(() =>
     initialPhotos.length > 0
       ? initialPhotos
@@ -612,20 +607,12 @@ export default function ArtSiteView({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Sync theme with localStorage & cross-tab storage
+  // Prefetch dev portal & signal route ready (Rightbrain is dark-only)
   useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark' || saved === 'light') {
-      setTheme(saved);
-    } else if (document.documentElement.classList.contains('dark')) {
-      setTheme('dark');
-    }
     router.prefetch('/');
     const readyCap = window.setTimeout(() => signalPortalRouteReady('/rightbrain'), 320);
-    const unsub = subscribeThemeStorage((next) => setTheme(next));
     return () => {
       window.clearTimeout(readyCap);
-      unsub();
     };
   }, [router]);
 
@@ -806,17 +793,6 @@ export default function ArtSiteView({
     };
   }, [activeDetailIdx, stepDetailSheet]);
 
-  const switchTheme = (
-    next: 'dark' | 'light',
-    e?: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    if (next === theme) return;
-    runThemeTransition(() => {
-      setTheme(next);
-      applyThemePreference(next);
-    }, e);
-  };
-
   const emailAddress = settings.email_address || 'adrianbahri87@gmail.com';
   const handleCopyEmail = async () => {
     try {
@@ -918,15 +894,12 @@ export default function ArtSiteView({
         color: palette.ink,
       }}
     >
-      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent on hero, solid on scroll) */}
+      {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, transparent with difference/negative blend) */}
       <header
-        className="fixed inset-x-0 top-0 z-50 w-full transition-colors duration-200"
-        style={{
-          backgroundColor:
-            isScrolled || activeDetailIdx !== null ? palette.bg : 'transparent',
-        }}
+        className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
+        style={{ backgroundColor: 'transparent' }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px]">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px] text-white">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
@@ -934,28 +907,23 @@ export default function ArtSiteView({
                 navigateWithCirclePortal('/', router, e);
               }}
               data-cursor-label="dev"
-              className="inline-flex cursor-pointer items-center gap-1 transition-opacity hover:opacity-70"
-              style={{ color: palette.inkMuted }}
+              className="inline-flex cursor-pointer items-center gap-1 text-white/75 transition-opacity hover:text-white"
             >
               <ArrowLeft size={10} aria-hidden="true" />
               <span>DEV</span>
             </button>
-            <span
-              className="hidden sm:inline font-normal normal-case"
-              style={{ color: palette.ink }}
-            >
+            <span className="hidden sm:inline font-normal normal-case text-white">
               Adrian (Dri4n)
             </span>
             <Link
               href="/rightbrain/about"
-              className="hidden sm:inline transition-opacity hover:underline hover:underline-offset-[2px]"
-              style={{ color: palette.inkMuted }}
+              className="hidden sm:inline text-white/75 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
             >
               ABOUT
             </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-end gap-3 sm:justify-start">
             <nav
               aria-label="Creative archive sections"
               className="hidden sm:flex items-center gap-4"
@@ -966,17 +934,11 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('photo');
                 }}
-                className={`transition-opacity hover:underline hover:underline-offset-[2px] ${
+                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'photo'
-                    ? 'underline underline-offset-[2px]'
-                    : ''
+                    ? 'text-white underline underline-offset-[2px]'
+                    : 'text-white/70'
                 }`}
-                style={{
-                  color:
-                    activeNavSection === 'photo'
-                      ? palette.ink
-                      : palette.inkMuted,
-                }}
               >
                 PHOTO
               </a>
@@ -986,17 +948,11 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('medsos');
                 }}
-                className={`transition-opacity hover:underline hover:underline-offset-[2px] ${
+                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'medsos'
-                    ? 'underline underline-offset-[2px]'
-                    : ''
+                    ? 'text-white underline underline-offset-[2px]'
+                    : 'text-white/70'
                 }`}
-                style={{
-                  color:
-                    activeNavSection === 'medsos'
-                      ? palette.ink
-                      : palette.inkMuted,
-                }}
               >
                 MEDSOS
               </a>
@@ -1006,17 +962,11 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('print');
                 }}
-                className={`transition-opacity hover:underline hover:underline-offset-[2px] ${
+                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'print'
-                    ? 'underline underline-offset-[2px]'
-                    : ''
+                    ? 'text-white underline underline-offset-[2px]'
+                    : 'text-white/70'
                 }`}
-                style={{
-                  color:
-                    activeNavSection === 'print'
-                      ? palette.ink
-                      : palette.inkMuted,
-                }}
               >
                 PRINT
               </a>
@@ -1026,37 +976,15 @@ export default function ArtSiteView({
                   closeDetailSheet();
                   setActiveNavSection('writing');
                 }}
-                className={`transition-opacity hover:underline hover:underline-offset-[2px] ${
+                className={`transition-opacity hover:text-white hover:underline hover:underline-offset-[2px] ${
                   activeNavSection === 'writing'
-                    ? 'underline underline-offset-[2px]'
-                    : ''
+                    ? 'text-white underline underline-offset-[2px]'
+                    : 'text-white/70'
                 }`}
-                style={{
-                  color:
-                    activeNavSection === 'writing'
-                      ? palette.ink
-                      : palette.inkMuted,
-                }}
               >
                 WRITING
               </a>
             </nav>
-
-            <div className="ml-auto flex items-center gap-3">
-              <button
-                type="button"
-                onClick={(e) =>
-                  switchTheme(theme === 'dark' ? 'light' : 'dark', e)
-                }
-                aria-label={`Switch to ${
-                  theme === 'dark' ? 'light' : 'dark'
-                } mode`}
-                className="cursor-pointer transition-opacity hover:underline hover:underline-offset-[2px]"
-                style={{ color: palette.inkMuted }}
-              >
-                {theme === 'dark' ? 'LIGHT' : 'DARK'}
-              </button>
-            </div>
           </div>
         </div>
       </header>

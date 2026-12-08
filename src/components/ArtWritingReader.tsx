@@ -4,11 +4,6 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, X } from 'lucide-react';
-import {
-  applyThemePreference,
-  runThemeTransition,
-  subscribeThemeStorage,
-} from '@/lib/themeTransition';
 import { navigateWithCirclePortal } from '@/lib/portalTransition';
 
 export interface CreativeArticleDetail {
@@ -28,18 +23,7 @@ export default function ArtWritingReader({
   article: CreativeArticleDetail;
 }) {
   const router = useRouter();
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
-
-  useEffect(() => {
-    const saved = localStorage.getItem('theme');
-    if (saved === 'dark' || saved === 'light') {
-      setTheme(saved);
-    } else if (document.documentElement.classList.contains('dark')) {
-      setTheme('dark');
-    }
-    const unsub = subscribeThemeStorage((next) => setTheme(next));
-    return () => unsub();
-  }, []);
+  const theme = 'dark' as const;
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -51,18 +35,7 @@ export default function ArtWritingReader({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [router]);
 
-  const switchTheme = (
-    next: 'dark' | 'light',
-    e?: React.MouseEvent<HTMLButtonElement>
-  ) => {
-    if (next === theme) return;
-    runThemeTransition(() => {
-      setTheme(next);
-      applyThemePreference(next);
-    }, e);
-  };
-
-  const isDark = theme === 'dark';
+  const isDark = true;
   const palette = isDark
     ? {
         bg: '#0B0B0B',
@@ -102,86 +75,63 @@ export default function ArtWritingReader({
     >
       {/* Ultra-Thin Swiss Midpoint Utility Bar (28px, WRITING active) */}
       <header
-        className="fixed inset-x-0 top-0 z-50 w-full"
-        style={{ backgroundColor: palette.bg }}
+        className="fixed inset-x-0 top-0 z-50 w-full mix-blend-difference"
+        style={{ backgroundColor: 'transparent' }}
       >
-        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px]">
+        <div className="grid h-[28px] w-full grid-cols-2 items-center px-2.5 sm:px-3 font-sans text-[11px] font-normal uppercase tracking-[-0.25px] text-white">
           <div className="flex items-center gap-3.5">
             <button
               type="button"
               onClick={(e) => navigateWithCirclePortal('/', router, e)}
-              className="inline-flex cursor-pointer items-center gap-1 transition-opacity hover:opacity-70"
-              style={{ color: palette.inkMuted }}
+              className="inline-flex cursor-pointer items-center gap-1 text-white/75 transition-opacity hover:text-white"
             >
               <ArrowLeft size={10} aria-hidden="true" />
               <span>DEV</span>
             </button>
             <Link
               href="/rightbrain"
-              className="hidden sm:inline font-normal normal-case transition-opacity hover:opacity-75"
-              style={{ color: palette.ink }}
+              className="hidden sm:inline font-normal normal-case text-white transition-opacity hover:opacity-75"
             >
               Adrian (Dri4n)
             </Link>
             <Link
               href="/rightbrain/about"
-              className="hidden sm:inline transition-opacity hover:underline hover:underline-offset-[2px]"
-              style={{ color: palette.inkMuted }}
+              className="hidden sm:inline text-white/75 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
             >
               ABOUT
             </Link>
           </div>
 
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-end gap-3 sm:justify-start">
             <nav
               aria-label="Creative archive sections"
               className="hidden sm:flex items-center gap-4"
             >
               <Link
                 href="/rightbrain#photo"
-                className="transition-opacity hover:underline hover:underline-offset-[2px]"
-                style={{ color: palette.inkMuted }}
+                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
               >
                 PHOTO
               </Link>
               <Link
                 href="/rightbrain#media-production"
-                className="transition-opacity hover:underline hover:underline-offset-[2px]"
-                style={{ color: palette.inkMuted }}
+                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
               >
                 MEDSOS
               </Link>
               <Link
                 href="/rightbrain#print-works"
-                className="transition-opacity hover:underline hover:underline-offset-[2px]"
-                style={{ color: palette.inkMuted }}
+                className="text-white/70 transition-opacity hover:text-white hover:underline hover:underline-offset-[2px]"
               >
                 PRINT
               </Link>
               <Link
                 href="/rightbrain#writing"
-                className="underline underline-offset-[2px]"
-                style={{ color: palette.ink }}
+                className="text-white underline underline-offset-[2px]"
               >
                 WRITING
               </Link>
             </nav>
-
-            <div className="ml-auto flex items-center gap-3">
-              <button
-                type="button"
-                onClick={(e) =>
-                  switchTheme(theme === 'dark' ? 'light' : 'dark', e)
-                }
-                aria-label={`Switch to ${
-                  theme === 'dark' ? 'light' : 'dark'
-                } mode`}
-                className="cursor-pointer transition-opacity hover:underline hover:underline-offset-[2px]"
-                style={{ color: palette.inkMuted }}
-              >
-                {theme === 'dark' ? 'LIGHT' : 'DARK'}
-              </button>
-            </div>
           </div>
         </div>
       </header>
