@@ -28,13 +28,69 @@ export const supabase = createClient();
 /**
  * Uploads a File/Blob to the portfolio-assets storage bucket using FormData
  * (required by the api.dri4n.com storage endpoint) and returns the proxy URL.
+ * Supports optional upload progress callback (0-100) via XMLHttpRequest.
  */
 export async function uploadPortfolioAsset(
   filePath: string,
-  file: File | Blob
+  file: File | Blob,
+  onProgress?: (percent: number) => void
 ): Promise<string> {
   const formData = new FormData();
   formData.append('file', file);
+
+  if (onProgress && typeof window !== 'undefined' && typeof XMLHttpRequest !== 'undefined') {
+    const baseUrl = (
+      process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
+    )
+      .trim()
+      .replace(/\/$/, '');
+    const anonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
+    const { data: sessionData } = await supabase.auth.getSession();
+    const token = sessionData?.session?.access_token || anonKey;
+    const encodedPath = filePath
+      .split('/')
+      .map((seg) => encodeURIComponent(seg))
+      .join('/');
+    const uploadUrl = `${baseUrl}/storage/v1/object/portfolio-assets/${encodedPath}`;
+
+    await new Promise<void>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', uploadUrl, true);
+      if (anonKey) xhr.setRequestHeader('apikey', anonKey);
+      if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      xhr.setRequestHeader('x-upsert', 'true');
+
+      xhr.upload.onprogress = (ev) => {
+        if (ev.lengthComputable && ev.total > 0) {
+          const pct = Math.min(99, Math.max(0, Math.round((ev.loaded / ev.total) * 100)));
+          onProgress(pct);
+        }
+      };
+
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          onProgress(100);
+          resolve();
+        } else {
+          let msg = `HTTP ${xhr.status}`;
+          try {
+            const parsed = JSON.parse(xhr.responseText);
+            if (parsed?.error || parsed?.message) {
+              msg = parsed.error || parsed.message;
+            }
+          } catch {
+            // keep HTTP status message
+          }
+          reject(new Error(msg));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('Network error saat upload'));
+      xhr.send(formData);
+    });
+
+    return `/api/assets/${filePath}`;
+  }
 
   const { error } = await supabase.storage
     .from('portfolio-assets')

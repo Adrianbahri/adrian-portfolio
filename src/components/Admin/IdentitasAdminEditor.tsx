@@ -40,6 +40,7 @@ export function IdentitasAdminEditor() {
   const [tab, setTab] = useState<IdentitasModeKey>('videos');
   const [saving, setSaving] = useState(false);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [notice, setNotice] = useState<string | null>(null);
 
   const [importingThemes, setImportingThemes] = useState(false);
@@ -166,12 +167,16 @@ export function IdentitasAdminEditor() {
     })();
   }, []);
 
-  const uploadFile = async (file: File, prefix: string): Promise<string> => {
+  const uploadFile = async (
+    file: File,
+    prefix: string,
+    onProgress?: (percent: number) => void
+  ): Promise<string> => {
     const ext = (file.name.split('.').pop() || 'png').toLowerCase();
     const filePath = `growth/${prefix}-${Date.now()}-${Math.random()
       .toString(36)
       .slice(2, 6)}.${ext}`;
-    return uploadPortfolioAsset(filePath, file);
+    return uploadPortfolioAsset(filePath, file, onProgress);
   };
 
   const handleSave = async () => {
@@ -380,21 +385,27 @@ export function IdentitasAdminEditor() {
                 <div className="flex items-center gap-1.5">
                   <label className="inline-flex cursor-pointer items-center gap-1 rounded bg-[#262626] px-2.5 py-1.5 text-[11px] text-[#ededed] hover:bg-[#333]">
                     {uploadingKey === v.id ? (
-                      <Loader2 size={12} className="animate-spin" />
+                      <Loader2 size={12} className="animate-spin text-[#f59e0b]" />
                     ) : (
                       <Upload size={12} />
                     )}
-                    <span>Upload</span>
+                    <span className="tabular-nums">
+                      {uploadingKey === v.id ? `${uploadProgress}%` : 'Upload'}
+                    </span>
                     <input
                       type="file"
                       accept="video/*,image/*"
                       className="hidden"
+                      disabled={uploadingKey === v.id}
                       onChange={async (e) => {
                         const file = e.target.files?.[0];
                         if (!file) return;
                         setUploadingKey(v.id);
+                        setUploadProgress(0);
                         try {
-                          const url = await uploadFile(file, 'identitas-vid');
+                          const url = await uploadFile(file, 'identitas-vid', (pct) => {
+                            setUploadProgress(pct);
+                          });
                           const next = [...config.videos];
                           next[idx] = { ...next[idx], mediaUrl: url };
                           setConfig((prev) => ({ ...prev, videos: next }));
@@ -402,6 +413,7 @@ export function IdentitasAdminEditor() {
                           alert('Upload gagal: ' + err.message);
                         } finally {
                           setUploadingKey(null);
+                          setUploadProgress(0);
                           e.target.value = '';
                         }
                       }}
@@ -428,6 +440,19 @@ export function IdentitasAdminEditor() {
                     <Trash2 size={13} />
                   </button>
                 </div>
+                {uploadingKey === v.id && (
+                  <div className="col-span-full flex items-center gap-2.5 pt-1">
+                    <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#262626]">
+                      <div
+                        className="h-full rounded-full bg-[#f59e0b] transition-all duration-150"
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                    <span className="font-mono text-[11px] tabular-nums text-[#fbbf24]">
+                      Uploading {uploadProgress}%
+                    </span>
+                  </div>
+                )}
               </div>
               );
             })}

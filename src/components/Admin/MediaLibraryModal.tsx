@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { X, Image as ImageIcon, Plus, Loader2, Check, Trash2, Film } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
+import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 
 const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'm4v']);
 const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif']);
@@ -33,6 +33,7 @@ export default function MediaLibraryModal({
   const [loading, setLoading] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number>(0);
   const [filter, setFilter] = useState<MediaFilter>(defaultFilter);
 
   useEffect(() => {
@@ -123,29 +124,26 @@ export default function MediaLibraryModal({
     if (!files || files.length === 0) return;
 
     setIsUploading(true);
+    setUploadProgress(0);
     try {
-      const uploadPromises = Array.from(files).map(async (file) => {
+      const fileList = Array.from(files);
+      const uploadedPhotos: Array<{ image_url: string }> = [];
+      for (let i = 0; i < fileList.length; i++) {
+        const file = fileList[i];
         const fileExt = (file.name.split('.').pop() || 'jpg').toLowerCase();
         const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${fileExt}`;
         const filePath = `gallery/${fileName}`;
 
-        const formData = new FormData();
-        formData.append('file', file);
+        const cleanProxyUrl = await uploadPortfolioAsset(filePath, file, (pct) => {
+          const overall = Math.round(((i + pct / 100) / fileList.length) * 100);
+          setUploadProgress(overall);
+        });
+        uploadedPhotos.push({ image_url: cleanProxyUrl });
+      }
 
-        const { error: uploadError } = await supabase.storage
-          .from('portfolio-assets')
-          .upload(filePath, formData, { upsert: true });
-
-        if (uploadError) throw uploadError;
-
-        const cleanProxyUrl = `/api/assets/${filePath}`;
-        return { image_url: cleanProxyUrl };
-      });
-
-      const uploadedPhotos = await Promise.all(uploadPromises);
       await fetchPhotos();
       
-      // Auto-select the first newly uploaded image
+      // Auto-select the first newly uploaded asset
       if (uploadedPhotos.length > 0 && uploadedPhotos[0]?.image_url) {
         setSelectedUrl(uploadedPhotos[0].image_url);
       }
@@ -153,6 +151,8 @@ export default function MediaLibraryModal({
       alert('Upload failed: ' + err.message);
     } finally {
       setIsUploading(false);
+      setUploadProgress(0);
+      e.target.value = '';
     }
   };
 
@@ -277,7 +277,9 @@ export default function MediaLibraryModal({
               ) : (
                 <Plus size={14} aria-hidden="true" />
               )}
-              <span>{isUploading ? 'Uploading...' : 'Upload asset'}</span>
+              <span className="tabular-nums">
+                {isUploading ? `Uploading ${uploadProgress}%` : 'Upload asset'}
+              </span>
               <input
                 type="file"
                 className="hidden"

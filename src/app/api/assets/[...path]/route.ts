@@ -42,14 +42,25 @@ async function proxyAsset(
     }
 
     const fullPath = pathArray.join('/');
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const supabaseUrl = (
+      process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
+    ).trim();
 
-    if (!supabaseUrl) {
-      return new Response('Supabase URL not configured', { status: 500 });
-    }
-
-    // Construct the direct public CDN URL of the Supabase object
+    // Construct the direct public CDN URL of the storage object
     const publicUrl = `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/portfolio-assets/${fullPath}`;
+
+    // Redirect video files directly to the public storage CDN (api.dri4n.com + Cloudflare).
+    // This avoids Vercel serverless payload/WAF issues on large MP4s (50MB+) and enables native HTTP 206 Range streaming.
+    const ext = fullPath.split('.').pop()?.toLowerCase() || '';
+    if (['mp4', 'm4v', 'webm', 'mov'].includes(ext)) {
+      return new Response(null, {
+        status: 307,
+        headers: {
+          Location: publicUrl,
+          'Cache-Control': 'public, max-age=3600',
+        },
+      });
+    }
 
     const upstreamHeaders: Record<string, string> = {
       Accept: 'image/*,video/*,application/*',
