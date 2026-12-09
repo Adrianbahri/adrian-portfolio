@@ -19,7 +19,7 @@ export const createClient = () => {
     });
   }
 
-  return createBrowserClient(url, anonKey);
+  return createBrowserClient(url, anonKey, { auth: { flowType: 'pkce', detectSessionInUrl: false } });
 };
 
 // Keep a static instance for backward compatibility where needed
@@ -128,7 +128,10 @@ export async function fetchPublicTable<T = any>(
     const res = await fetch(url, {
       method: 'GET',
       headers,
-      ...(opts?.noStore ? { cache: 'no-store' as const } : { next: { revalidate: 60 } }),
+      signal: AbortSignal.timeout(8000),
+      ...(opts?.noStore
+        ? { cache: 'no-store' as const }
+        : { next: { revalidate: 60, tags: ['portfolio-data', `table:${table}`] } }),
     });
     if (!res.ok) {
       console.error(`[fetchPublicTable] ${table} failed: HTTP ${res.status}`);

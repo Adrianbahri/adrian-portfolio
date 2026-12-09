@@ -109,26 +109,22 @@ const ART_PORTAL_SLIDES = [
   {
     id: 'art-1',
     label: 'Visual Identity & Posters',
-    image:
-      'https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&w=900&q=80',
+    image: '',
   },
   {
     id: 'art-2',
     label: 'Editorial & Print',
-    image:
-      'https://images.unsplash.com/photo-1586075010923-2dd4570fb338?auto=format&fit=crop&w=900&q=80',
+    image: '',
   },
   {
     id: 'art-3',
     label: 'Motion & Reels',
-    image:
-      'https://images.unsplash.com/photo-1536240478700-b869070f9279?auto=format&fit=crop&w=900&q=80',
+    image: '',
   },
   {
     id: 'art-4',
     label: 'Photography Archive',
-    image:
-      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=80',
+    image: '',
   },
 ];
 
@@ -398,9 +394,7 @@ export default function DevPortfolioView({
           slug: p.slug,
           category: p.category || 'Engineering',
           year: p.yearRange || '2025',
-          image:
-            p.img ||
-            'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
+          image: p.img || '',
           description: p.desc,
           github: p.github && p.github !== '#' ? p.github : undefined,
           stack: p.tags,
@@ -450,7 +444,7 @@ export default function DevPortfolioView({
         category: a.category || 'Technology',
         excerpt: a.desc,
         date: a.date,
-        img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+        img: '',
       })),
     []
   );
@@ -828,9 +822,7 @@ export default function DevPortfolioView({
               slug: p.slug,
               category: p.category || 'Engineering',
               year: p.year_range || '2026',
-              image:
-                p.image_url ||
-                'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=80',
+              image: p.image_url || '',
               description: p.description,
               github:
                 p.github_url && p.github_url !== '#' ? p.github_url : undefined,
@@ -871,9 +863,7 @@ export default function DevPortfolioView({
                 ? a.content.replace(/<[^>]+>/g, '').replace(/[#*_`>\[\]()]/g, '').slice(0, 130) + '…'
                 : 'Thoughts on engineering, design, and creative systems.'),
             date: a.date || formatShortDate(a.created_at),
-            img:
-              a.img ||
-              'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+            img: a.img || '',
           }));
           setArticles(mappedArticles);
           nextCache.articles = mappedArticles;
@@ -1408,7 +1398,7 @@ export default function DevPortfolioView({
     excerpt:
       'Notes on Next.js architecture, creative technology, UI/UX craft, and building intelligent systems through code.',
     date: '19.11.26',
-    img: 'https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80',
+    img: '',
   };
 
   const ThemeToggle = () => (

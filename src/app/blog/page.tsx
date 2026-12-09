@@ -62,9 +62,18 @@ export default function BlogPage() {
         </div>
 
         {loading ? (
-          <div className="py-20 flex flex-col items-center gap-4 text-white/10">
-            <Loader2 size={32} className="animate-spin" />
-            <p className="text-[0.6rem] font-bold uppercase tracking-widest">Loading articles...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="space-y-5 animate-pulse">
+                <div className="aspect-[16/10] w-full rounded-sm bg-surface-100 border border-border-subtle" />
+                <div className="space-y-2.5">
+                  <div className="h-3 w-28 rounded bg-surface-100" />
+                  <div className="h-5 w-4/5 rounded bg-surface-100" />
+                  <div className="h-3.5 w-full rounded bg-surface-100" />
+                  <div className="h-3.5 w-2/3 rounded bg-surface-100" />
+                </div>
+              </div>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -72,7 +81,11 @@ export default function BlogPage() {
               <motion.article key={article.id} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: idx * 0.1 }} className="group">
                 <Link href={`/blog/${article.slug}`} className="block space-y-6">
                   <div className="relative aspect-[16/10] overflow-hidden bg-surface-100 border border-border-subtle rounded-sm">
-                    <Image src={article.img || `https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=800&q=80`} alt={article.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-60 group-hover:opacity-100" />
+                    {article.img ? (
+                      <Image src={article.img} alt={article.title} fill sizes="(max-width: 768px) 100vw, 33vw" className="object-cover group-hover:scale-105 transition-transform duration-700 opacity-60 group-hover:opacity-100" />
+                    ) : (
+                      <div className="h-full w-full bg-surface-100" />
+                    )}
                   </div>
                   <div className="space-y-3">
                     <div className="flex items-center gap-4 text-[0.6rem] font-bold uppercase tracking-widest text-primary">

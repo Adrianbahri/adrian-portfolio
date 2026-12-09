@@ -66,105 +66,6 @@ export interface ArtWritingItem {
   date: string;
 }
 
-const FALLBACK_ARTICLES: ArtWritingItem[] = [
-  {
-    id: 'note-1',
-    slug: 'note-1',
-    title: 'Design Is Subjective, but Clarity Is Not',
-    excerpt:
-      'Notes on why restraint, clean hierarchy, and visual discipline outlast short-lived trends in digital design.',
-    coverImage:
-      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=85',
-    role: 'written',
-    date: 'November, 2026',
-  },
-  {
-    id: 'note-2',
-    slug: 'note-2',
-    title: 'Why Regional Newsrooms Need Faster Visual Systems',
-    excerpt:
-      'Lessons from building repeatable editorial templates for high-velocity daily news across TikTok and YouTube.',
-    coverImage:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=85',
-    role: 'written',
-    date: 'October, 2026',
-  },
-  {
-    id: 'note-3',
-    slug: 'note-3',
-    title: 'From Print Grid to Vertical Video: Keeping Identity Intact',
-    excerpt:
-      'Translating typography, pacing, and color language from physical print pages to 9:16 mobile screens.',
-    coverImage:
-      'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=85',
-    role: 'edited',
-    date: 'September, 2026',
-  },
-  {
-    id: 'note-4',
-    slug: 'note-4',
-    title: 'Notes on Documentary Framing and Unhurried Photography',
-    excerpt:
-      'Observing natural light, architectural shadows, and authentic human rhythm across streets in Makassar.',
-    coverImage:
-      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=85',
-    role: 'written',
-    date: 'August, 2026',
-  },
-  {
-    id: 'note-5',
-    slug: 'note-5',
-    title: 'Building Editorial Discipline Inside a Student Press',
-    excerpt:
-      'How structured workflows and data journalism transformed campus storytelling at PK Identitas Unhas.',
-    coverImage:
-      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85',
-    role: 'edited',
-    date: 'June, 2026',
-  },
-  {
-    id: 'note-6',
-    slug: 'note-6',
-    title: 'Why Restraint Beats Decoration in Industrial Interfaces',
-    excerpt:
-      'Stripping away visual noise so typography, photography, and functional craft carry the entire experience.',
-    coverImage:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
-    role: 'written',
-    date: 'April, 2026',
-  },
-];
-
-const FALLBACK_PHOTOS: IndustrialPhotoItem[] = [
-  {
-    id: 'fallback-photo-1',
-    title: MOCK_PHOTO_STORIES[0].title,
-    tags: MOCK_PHOTO_STORIES[0].tags,
-    caption: MOCK_PHOTO_STORIES[0].narrative,
-    image:
-      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1400&q=80',
-    date: '2026',
-  },
-  {
-    id: 'fallback-photo-2',
-    title: MOCK_PHOTO_STORIES[1].title,
-    tags: MOCK_PHOTO_STORIES[1].tags,
-    caption: MOCK_PHOTO_STORIES[1].narrative,
-    image:
-      'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80',
-    date: '2026',
-  },
-  {
-    id: 'fallback-photo-3',
-    title: MOCK_PHOTO_STORIES[2].title,
-    tags: MOCK_PHOTO_STORIES[2].tags,
-    caption: MOCK_PHOTO_STORIES[2].narrative,
-    image:
-      'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1400&q=80',
-    date: '2025',
-  },
-];
-
 let cachedPhotos: IndustrialPhotoItem[] | null = null;
 
 export default function ArtSiteView({
@@ -181,7 +82,7 @@ export default function ArtSiteView({
   initialIdentitasDocs?: IdentitasDocItem[];
 }) {
   const router = useRouter();
-  const { settings } = useSiteSettings(initialSettings);
+  const { settings, loading: settingsLoading } = useSiteSettings(initialSettings);
 
   const theme = 'dark' as const;
   const [photos, setPhotos] = useState<IndustrialPhotoItem[]>(() =>
@@ -189,7 +90,7 @@ export default function ArtSiteView({
       ? initialPhotos
       : cachedPhotos && cachedPhotos.length > 0
       ? cachedPhotos
-      : FALLBACK_PHOTOS
+      : []
   );
   const [loadingPhotos, setLoadingPhotos] = useState(
     initialPhotos.length === 0 && !cachedPhotos
@@ -202,7 +103,7 @@ export default function ArtSiteView({
     'photo' | 'medsos' | 'print' | 'writing'
   >('photo');
   const [articles, setArticles] = useState<ArtWritingItem[]>(() =>
-    initialArticles.length > 0 ? initialArticles : FALLBACK_ARTICLES
+    initialArticles.length > 0 ? initialArticles : []
   );
   const [writingFilter, setWritingFilter] = useState<
     'all' | 'written' | 'edited'
@@ -1479,44 +1380,57 @@ export default function ArtSiteView({
                   key={`id-vids-${videoSlotAIdx}-${videoSlotBIdx}`}
                   className="flex w-full items-center justify-center gap-[10px] animate-in fade-in duration-300"
                 >
-                  {[videoSlotA, videoSlotB].filter(Boolean).map((vid, slotI) => {
-                    if (!vid) return null;
-                    return (
-                      <IdentitasVideoSlot
-                        key={`${vid.id}-${slotI}`}
-                        vid={vid}
-                        palette={palette}
-                        isMuted={unmutedVideoSlot !== slotI}
-                        onToggleMute={() =>
-                          setUnmutedVideoSlot((prev) =>
-                            prev === slotI ? null : slotI
-                          )
-                        }
-                        onForceMute={() =>
-                          setUnmutedVideoSlot((prev) =>
-                            prev === slotI ? null : prev
-                          )
-                        }
-                        onRequestUnmute={() => setUnmutedVideoSlot(slotI)}
-                        onPlayingChange={(playing) =>
-                          setPlayingVideoSlots((prev) => {
-                            if (prev[slotI] === playing) return prev;
-                            const next: [boolean, boolean] = [prev[0], prev[1]];
-                            next[slotI] = playing;
-                            return next;
-                          })
-                        }
-                        canSkip={identitasVideos.length > 2}
-                        onSkip={() => advanceVideoSlot(slotI === 0 ? 0 : 1)}
-                        loopSingle={identitasVideos.length <= 2}
-                        onEnded={() => {
-                          if (identitasVideos.length > 2) {
-                            advanceVideoSlot(slotI === 0 ? 0 : 1);
-                          }
-                        }}
+                  {settingsLoading && identitasVideos.length === 0 ? (
+                    <>
+                      <div
+                        className="aspect-[9/16] w-1/2 animate-pulse rounded-none sm:h-[66vh] sm:max-h-[620px] sm:w-auto"
+                        style={{ backgroundColor: palette.surface }}
                       />
-                    );
-                  })}
+                      <div
+                        className="aspect-[9/16] w-1/2 animate-pulse rounded-none sm:h-[66vh] sm:max-h-[620px] sm:w-auto"
+                        style={{ backgroundColor: palette.surface }}
+                      />
+                    </>
+                  ) : (
+                    [videoSlotA, videoSlotB].filter(Boolean).map((vid, slotI) => {
+                      if (!vid) return null;
+                      return (
+                        <IdentitasVideoSlot
+                          key={`${vid.id}-${slotI}`}
+                          vid={vid}
+                          palette={palette}
+                          isMuted={unmutedVideoSlot !== slotI}
+                          onToggleMute={() =>
+                            setUnmutedVideoSlot((prev) =>
+                              prev === slotI ? null : slotI
+                            )
+                          }
+                          onForceMute={() =>
+                            setUnmutedVideoSlot((prev) =>
+                              prev === slotI ? null : prev
+                            )
+                          }
+                          onRequestUnmute={() => setUnmutedVideoSlot(slotI)}
+                          onPlayingChange={(playing) =>
+                            setPlayingVideoSlots((prev) => {
+                              if (prev[slotI] === playing) return prev;
+                              const next: [boolean, boolean] = [prev[0], prev[1]];
+                              next[slotI] = playing;
+                              return next;
+                            })
+                          }
+                          canSkip={identitasVideos.length > 2}
+                          onSkip={() => advanceVideoSlot(slotI === 0 ? 0 : 1)}
+                          loopSingle={identitasVideos.length <= 2}
+                          onEnded={() => {
+                            if (identitasVideos.length > 2) {
+                              advanceVideoSlot(slotI === 0 ? 0 : 1);
+                            }
+                          }}
+                        />
+                      );
+                    })
+                  )}
                 </div>
               )}
 

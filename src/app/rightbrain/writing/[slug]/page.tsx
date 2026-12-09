@@ -16,8 +16,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'Notes on why restraint, clean hierarchy, and visual discipline outlast short-lived trends in digital design.',
     content:
       'Visual taste shifts every season, yet the discipline behind clear communication remains remarkably stable. When a layout removes unnecessary decoration, every remaining choice carries weight.\n\nAcross print magazines, digital archives, and short-form video, clarity comes from knowing what to leave out. Negative space is not empty space; it is the structure that lets typography and photography breathe.\n\nGood creative systems do not compete with the story. They frame it cleanly so the reader can focus on the work itself.',
-    coverImage:
-      'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'written',
     date: 'November, 2026',
   },
@@ -29,8 +28,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'Lessons from building repeatable editorial templates for high-velocity daily news across TikTok and YouTube.',
     content:
       'Producing daily news content at scale requires more than speed. Without a unified visual system, rapid publishing quickly turns into fragmented typography, inconsistent framing, and forgettable feeds.\n\nBy building modular editorial templates and disciplined pacing guidelines, a small media production team can publish seven or more pieces daily while maintaining an unmistakable brand presence across platforms.',
-    coverImage:
-      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'written',
     date: 'October, 2026',
   },
@@ -42,8 +40,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'Translating typography, pacing, and color language from physical print pages to 9:16 mobile screens.',
     content:
       'Print design teaches patience: margins, baseline grids, and ink density force deliberate decisions. Vertical video operates at the opposite tempo, demanding immediate comprehension within the first two seconds.\n\nBridging both mediums means carrying the same typographic clarity and color restraint from paper directly into motion.',
-    coverImage:
-      'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'edited',
     date: 'September, 2026',
   },
@@ -55,8 +52,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'Observing natural light, architectural shadows, and authentic human rhythm across streets in Makassar.',
     content:
       'Documentary photography works best when the camera stops trying to manufacture drama and starts observing what is already present.\n\nWaiting for light to cross a concrete wall or a quiet gesture to unfold often produces stronger frames than chasing spectacle.',
-    coverImage:
-      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'written',
     date: 'August, 2026',
   },
@@ -68,8 +64,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'How structured workflows and data journalism transformed campus storytelling at PK Identitas Unhas.',
     content:
       'Student pressrooms thrive on passion, yet continuity is always the hardest challenge. Establishing shared grid rules, infographic standards, and editorial checklists helps every new cohort produce work that feels cohesive and authoritative.',
-    coverImage:
-      'https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'edited',
     date: 'June, 2026',
   },
@@ -81,8 +76,7 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
       'Stripping away visual noise so typography, photography, and functional craft carry the entire experience.',
     content:
       'Industrial design treats every line, gap, and surface as purposeful. When digital interfaces borrow that restraint, they age slower, load faster, and respect the attention of the people using them.',
-    coverImage:
-      'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=900&q=85',
+    coverImage: '',
     role: 'written',
     date: 'April, 2026',
   },

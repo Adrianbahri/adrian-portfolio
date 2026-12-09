@@ -1,11 +1,15 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 
+const SETTINGS_TTL_MS = 60_000; // 60s client-side SWR window
+
 let cachedSettings: Record<string, string> | null = null;
+let cachedAt = 0;
 let inflightPromise: Promise<Record<string, string>> | null = null;
 
 export function invalidateSiteSettingsCache() {
   cachedSettings = null;
+  cachedAt = 0;
   inflightPromise = null;
 }
 
@@ -14,18 +18,39 @@ export function useSiteSettings(initialSettings?: Record<string, string>) {
     initialSettings && Object.keys(initialSettings).length > 0
   );
 
+  // Seed client cache immediately from fresh SSR initialSettings so sibling components
+  // and subsequent navigations avoid redundant API calls.
+  if (hasInitial && initialSettings && (!cachedSettings || Date.now() - cachedAt > SETTINGS_TTL_MS)) {
+    cachedSettings = { ...(cachedSettings || {}), ...initialSettings };
+    cachedAt = Date.now();
+  }
+
   // Always initialize from SSR initialSettings so first client render matches server HTML (zero hydration mismatch)
   const [settings, setSettings] = useState<Record<string, string>>(
-    initialSettings || {}
+    hasInitial ? initialSettings! : cachedSettings || {}
   );
-  const [loading, setLoading] = useState(!hasInitial);
+  const [loading, setLoading] = useState(
+    !hasInitial && (!cachedSettings || Object.keys(cachedSettings).length === 0)
+  );
 
   useEffect(() => {
     let active = true;
 
+    const now = Date.now();
+    const isFresh =
+      Boolean(cachedSettings && Object.keys(cachedSettings).length > 0) &&
+      now - cachedAt < SETTINGS_TTL_MS;
+
     if (cachedSettings && Object.keys(cachedSettings).length > 0) {
       setSettings((prev) => ({ ...prev, ...cachedSettings }));
       setLoading(false);
+    }
+
+    // Skip redundant client network fetch when SSR or in-memory cache is still fresh
+    if (hasInitial || isFresh) {
+      return () => {
+        active = false;
+      };
     }
 
     async function load() {
@@ -43,6 +68,7 @@ export function useSiteSettings(initialSettings?: Record<string, string>) {
                 }
               }
               cachedSettings = map;
+              cachedAt = Date.now();
               return map;
             })
             .finally(() => {
@@ -71,7 +97,7 @@ export function useSiteSettings(initialSettings?: Record<string, string>) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [hasInitial]);
 
   return { settings, loading };
 }

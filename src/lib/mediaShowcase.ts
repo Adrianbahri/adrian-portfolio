@@ -103,8 +103,7 @@ export const DEFAULT_MEDIA_SHOWCASE: MediaShowcaseConfig = {
       label: 'Tiktok',
       handle: '@sulawesipos',
       channelUrl: 'https://www.tiktok.com/@sulawesipos',
-      mediaUrl:
-        'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=85',
+      mediaUrl: '',
       title: 'SulawesiPos',
       subtitle: 'Media Production & Content Producer',
       description:
@@ -126,21 +125,14 @@ export const DEFAULT_MEDIA_SHOWCASE: MediaShowcaseConfig = {
         { label: 'OCT', value: 78, display: '33.1M' },
         { label: 'NOV', value: 100, display: '42.4M' },
       ],
-      screenshots: [
-        {
-          id: 'tt-1',
-          url: 'https://images.unsplash.com/photo-1611162617474-5b21e879e113?auto=format&fit=crop&w=1200&q=85',
-          caption: 'TikTok Feed & Rapid News Hooks',
-        },
-      ],
+      screenshots: [],
     },
     youtube: {
       key: 'youtube',
       label: 'Youtube',
       handle: '@sulawesiposcom',
       channelUrl: 'https://www.youtube.com/@sulawesiposcom',
-      mediaUrl:
-        'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=85',
+      mediaUrl: '',
       title: 'SulawesiPos',
       subtitle: 'Media Production & Content Producer',
       description:
@@ -163,13 +155,7 @@ export const DEFAULT_MEDIA_SHOWCASE: MediaShowcaseConfig = {
         { label: 'OCT', value: 52, display: '1.35M' },
         { label: 'NOV', value: 100, display: '2.61M' },
       ],
-      screenshots: [
-        {
-          id: 'yt-1',
-          url: 'https://images.unsplash.com/photo-1611162616475-46b635cb6868?auto=format&fit=crop&w=1200&q=85',
-          caption: 'YouTube Channel & Breaking News Packaging',
-        },
-      ],
+      screenshots: [],
     },
   },
 };
@@ -205,8 +191,7 @@ export const DEFAULT_ORG_BRANDING: OrgBrandingConfig = {
       handle: 'arjuna.uh',
       leftDescription:
         'Built the end-to-end visual identity and Instagram system for arjuna.uh. Established a cohesive design language across feeds, reels, typography, and motion graphics so every post feels unmistakably part of one brand.',
-      mediaUrl:
-        'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=1200&q=85',
+      mediaUrl: '',
       instagramUrl: 'https://www.instagram.com/arjuna.uh',
     },
     kknt: {
@@ -215,8 +200,7 @@ export const DEFAULT_ORG_BRANDING: OrgBrandingConfig = {
       handle: 'kknt.assamaturu',
       leftDescription:
         'Directed the visual branding, documentary reels, and Instagram grid identity for KKNT Assamaturu Universitas Hasanuddin. Unified field photography, custom graphic elements, and consistent color grading across the entire community program.',
-      mediaUrl:
-        'https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=1200&q=85',
+      mediaUrl: '',
       instagramUrl: 'https://www.instagram.com/kknt.assamaturu',
     },
   },

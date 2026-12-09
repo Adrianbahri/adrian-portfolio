@@ -1,22 +1,26 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidateTag } from 'next/cache';
+import { verifyAdminRequest } from '@/lib/admin-request';
 
-/**
- * On-demand cache revalidation endpoint.
- * Calling this forces Next.js to purge its static page caches and serve fresh data.
- */
-export async function POST(req: NextRequest) {
-  try {
-    // Purges static page caches for all routes, layouts, and sub-pages under '/'
-    revalidatePath('/', 'layout');
-    
-    return NextResponse.json({
-      revalidated: true,
-      now: Date.now(),
-      message: 'All Next.js and CDN caches successfully purged for all routes!'
-    });
-  } catch (err: any) {
-    console.error('Revalidation error:', err);
-    return NextResponse.json({ error: err.message || 'Failed to revalidate cache' }, { status: 500 });
+const tables = new Set(['site_settings', 'projects', 'articles', 'gallery', 'experiences',
+  'organizations', 'volunteers', 'magazines', 'creative_categories', 'design_themes',
+  'achievements', 'video_works']);
+
+export async function POST(request: NextRequest) {
+  if (request.headers.get('origin') !== request.nextUrl.origin) {
+    return NextResponse.json({ error: 'Invalid origin' }, { status: 403 });
   }
+  const access = await verifyAdminRequest(request);
+  if (!access.admin) {
+    return access.finish(NextResponse.json({ error: 'Administrator access required' }, {
+      status: access.authenticated ? 403 : 401,
+    }));
+  }
+  const body = await request.json().catch(() => null);
+  if (!Array.isArray(body?.tags) || !body.tags.length || body.tags.length > tables.size ||
+      !body.tags.every((tag: unknown) => typeof tag === 'string' && tables.has(tag))) {
+    return access.finish(NextResponse.json({ error: 'Unknown content type' }, { status: 400 }));
+  }
+  for (const table of new Set(body.tags)) revalidateTag(`table:${table}`, { expire: 0 });
+  return access.finish(NextResponse.json({ revalidated: true }));
 }
