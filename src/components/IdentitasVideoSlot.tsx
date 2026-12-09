@@ -2,19 +2,125 @@
 
 import { useEffect, useRef, useState } from 'react';
 import {
-  Loader2,
-  Pause,
-  Play,
-  SkipForward,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
-import {
   getYouTubeId,
   toYouTubeEmbedUrl,
   type IdentitasVideoItem,
 } from '@/lib/identitasShowcase';
 import { isVideoMediaUrl } from '@/lib/mediaShowcase';
+
+function PlayLineIcon({ size = 34 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <polygon points="6,4 20,12 6,20" />
+    </svg>
+  );
+}
+
+function PauseLineIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <line x1="8" y1="5" x2="8" y2="19" />
+      <line x1="16" y1="5" x2="16" y2="19" />
+    </svg>
+  );
+}
+
+function VolumeOnLineIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+      <path d="M17.5 8.5L20 12L17.5 15.5" />
+    </svg>
+  );
+}
+
+function VolumeOffLineIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <polygon points="4,9 9,9 14,5 14,19 9,15 4,15" />
+      <line x1="17" y1="9" x2="21" y2="15" />
+      <line x1="21" y1="9" x2="17" y2="15" />
+    </svg>
+  );
+}
+
+function SkipLineIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.35"
+      strokeLinecap="square"
+      strokeLinejoin="miter"
+      aria-hidden="true"
+    >
+      <polygon points="5,5 15,12 5,19" />
+      <line x1="19" y1="5" x2="19" y2="19" />
+    </svg>
+  );
+}
+
+function SpinnerLineIcon({ size = 28 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.25"
+      strokeLinecap="square"
+      className="animate-spin"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" strokeOpacity="0.22" />
+      <path d="M12 3a9 9 0 0 1 9 9" />
+    </svg>
+  );
+}
 
 interface IdentitasVideoSlotProps {
   vid: IdentitasVideoItem;
@@ -194,11 +300,9 @@ export function IdentitasVideoSlot({
             ) : null}
             <div className="absolute inset-0 bg-black/30 transition-colors duration-300 group-hover:bg-black/15" />
             <div className="absolute inset-0 flex items-center justify-center">
-              <Play
-                size={34}
-                strokeWidth={1.75}
-                className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover:scale-110"
-              />
+              <span className="ml-1 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover:scale-110">
+                <PlayLineIcon size={34} />
+              </span>
             </div>
           </button>
         ) : (
@@ -229,7 +333,7 @@ export function IdentitasVideoSlot({
             title="Video selanjutnya"
             className="absolute bottom-3 right-3 z-10 cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-transform hover:scale-110 hover:text-white"
           >
-            <SkipForward size={18} strokeWidth={2} />
+            <SkipLineIcon size={18} />
           </button>
         )}
       </div>
@@ -300,7 +404,7 @@ export function IdentitasVideoSlot({
         />
       )}
 
-      {/* Idle Simple Play Icon (no background box, no border frame) */}
+      {/* Idle Simple Line Play Icon (no fill, no background box, no border frame) */}
       {phase === 'idle' && (
         <button
           type="button"
@@ -308,30 +412,28 @@ export function IdentitasVideoSlot({
           aria-label={`Putar ${vid.title}`}
           className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/25 transition-colors duration-300 hover:bg-black/15"
         >
-          <Play
-            size={36}
-            strokeWidth={1.75}
-            className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] transition-transform duration-300 group-hover:scale-110"
-          />
+          <span className="ml-1 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] transition-transform duration-300 group-hover:scale-110">
+            <PlayLineIcon size={36} />
+          </span>
           {hasError && (
             <span className="sr-only">Coba putar ulang</span>
           )}
         </button>
       )}
 
-      {/* Loading / Buffering Simple Spinner (no box/frame) */}
+      {/* Loading / Buffering Minimalist Line Spinner */}
       {phase === 'loading' && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
-          <Loader2
-            size={30}
-            strokeWidth={2}
-            className="animate-spin drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
+          <span
+            className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
             style={{ color: palette.accent }}
-          />
+          >
+            <SpinnerLineIcon size={30} />
+          </span>
         </div>
       )}
 
-      {/* Paused Simple Play Icon (no box/frame) */}
+      {/* Paused Simple Line Play Icon */}
       {phase === 'paused' && (
         <button
           type="button"
@@ -339,15 +441,13 @@ export function IdentitasVideoSlot({
           aria-label={`Lanjutkan ${vid.title}`}
           className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/25 transition-colors hover:bg-black/15"
         >
-          <Play
-            size={36}
-            strokeWidth={1.75}
-            className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] transition-transform duration-200 hover:scale-110"
-          />
+          <span className="ml-1 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)] transition-transform duration-200 hover:scale-110">
+            <PlayLineIcon size={36} />
+          </span>
         </button>
       )}
 
-      {/* Simple Minimalist Bottom-Right Controls (no background, no border frame) */}
+      {/* Simple Minimalist Industrial Line Controls (no background, no border frame) */}
       <div className="absolute bottom-3 right-3 z-10 flex items-center gap-3">
         {phase === 'playing' && (
           <button
@@ -357,7 +457,7 @@ export function IdentitasVideoSlot({
             title="Jeda video"
             className="cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-transform hover:scale-110 hover:text-white"
           >
-            <Pause size={18} strokeWidth={2} />
+            <PauseLineIcon size={18} />
           </button>
         )}
 
@@ -377,9 +477,9 @@ export function IdentitasVideoSlot({
             }}
           >
             {isMuted ? (
-              <VolumeX size={18} strokeWidth={2} />
+              <VolumeOffLineIcon size={18} />
             ) : (
-              <Volume2 size={18} strokeWidth={2} />
+              <VolumeOnLineIcon size={18} />
             )}
           </button>
         )}
@@ -392,7 +492,7 @@ export function IdentitasVideoSlot({
             title="Video selanjutnya"
             className="cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-transform hover:scale-110 hover:text-white"
           >
-            <SkipForward size={18} strokeWidth={2} />
+            <SkipLineIcon size={18} />
           </button>
         )}
       </div>
