@@ -16,7 +16,10 @@ import {
 } from '@/lib/identitasShowcase';
 import { isVideoMediaUrl } from '@/lib/mediaShowcase';
 import {
+  ChevronDown,
+  ChevronUp,
   Film,
+  GripVertical,
   Image as ImageIcon,
   Loader2,
   Plus,
@@ -46,6 +49,26 @@ export function IdentitasAdminEditor() {
   const [importingThemes, setImportingThemes] = useState(false);
   const [importingDocs, setImportingDocs] = useState(false);
   const [libraryTarget, setLibraryTarget] = useState<LibraryTarget>(null);
+  const [dragVideoIdx, setDragVideoIdx] = useState<number | null>(null);
+  const [dragOverVideoIdx, setDragOverVideoIdx] = useState<number | null>(null);
+
+  const moveVideo = (fromIdx: number, toIdx: number) => {
+    if (
+      fromIdx === toIdx ||
+      fromIdx < 0 ||
+      toIdx < 0 ||
+      fromIdx >= config.videos.length ||
+      toIdx >= config.videos.length
+    ) {
+      return;
+    }
+    setConfig((prev) => {
+      const next = [...prev.videos];
+      const [moved] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, moved);
+      return { ...prev, videos: next };
+    });
+  };
 
   const handleLibrarySelect = (url: string) => {
     if (!libraryTarget) return;
@@ -318,18 +341,80 @@ export function IdentitasAdminEditor() {
             {config.videos.map((v, idx) => {
               const isDirectVideo = isVideoMediaUrl(v.mediaUrl);
               const ytId = getYouTubeId(v.mediaUrl);
+              const isDragOver =
+                dragOverVideoIdx === idx &&
+                dragVideoIdx !== null &&
+                dragVideoIdx !== idx;
               return (
               <div
                 key={v.id}
-                className="grid grid-cols-1 items-center gap-3 rounded border border-[#262626] bg-[#121212] p-3 md:grid-cols-[28px_52px_1fr_1.4fr_auto]"
+                draggable
+                onDragStart={() => setDragVideoIdx(idx)}
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  if (dragOverVideoIdx !== idx) setDragOverVideoIdx(idx);
+                }}
+                onDragLeave={() => {
+                  if (dragOverVideoIdx === idx) setDragOverVideoIdx(null);
+                }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (dragVideoIdx !== null) {
+                    moveVideo(dragVideoIdx, idx);
+                  }
+                  setDragVideoIdx(null);
+                  setDragOverVideoIdx(null);
+                }}
+                onDragEnd={() => {
+                  setDragVideoIdx(null);
+                  setDragOverVideoIdx(null);
+                }}
+                className={`grid grid-cols-1 items-center gap-3 rounded border p-3 transition-colors md:grid-cols-[72px_52px_1fr_1.4fr_auto] ${
+                  isDragOver
+                    ? 'border-[#f59e0b] bg-[#1a1610] ring-1 ring-[#f59e0b]/40'
+                    : dragVideoIdx === idx
+                    ? 'border-[#3f3f46] bg-[#121212] opacity-60'
+                    : 'border-[#262626] bg-[#121212]'
+                }`}
               >
-                <span className="font-mono text-xs text-[#f59e0b]">
-                  {String(idx + 1).padStart(2, '0')}
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span
+                    className="cursor-grab text-[#52525b] hover:text-[#a1a1aa] active:cursor-grabbing"
+                    title="Tarik untuk mengubah urutan"
+                  >
+                    <GripVertical size={14} aria-hidden="true" />
+                  </span>
+                  <div className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => moveVideo(idx, idx - 1)}
+                      disabled={idx === 0}
+                      aria-label={`Pindahkan video ${idx + 1} ke atas`}
+                      title="Pindah ke atas"
+                      className="cursor-pointer rounded p-0.5 text-[#737373] hover:bg-[#262626] hover:text-[#f59e0b] disabled:cursor-not-allowed disabled:opacity-25"
+                    >
+                      <ChevronUp size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => moveVideo(idx, idx + 1)}
+                      disabled={idx === config.videos.length - 1}
+                      aria-label={`Pindahkan video ${idx + 1} ke bawah`}
+                      title="Pindah ke bawah"
+                      className="cursor-pointer rounded p-0.5 text-[#737373] hover:bg-[#262626] hover:text-[#f59e0b] disabled:cursor-not-allowed disabled:opacity-25"
+                    >
+                      <ChevronDown size={12} />
+                    </button>
+                  </div>
+                  <span className="font-mono text-xs tabular-nums text-[#f59e0b]">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                </div>
                 <div className="relative aspect-[9/16] w-[52px] shrink-0 overflow-hidden rounded border border-[#262626] bg-[#0b0b0b]">
                   {isDirectVideo ? (
                     <video
-                      src={`${v.mediaUrl}#t=0.1`}
+                      key={v.mediaUrl}
+                      src={`${v.mediaUrl}#t=0.5`}
                       muted
                       playsInline
                       loop
