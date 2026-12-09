@@ -1378,7 +1378,7 @@ export default function ArtSiteView({
               {identitasMode === 'videos' && (
                 <div
                   key={`id-vids-${videoSlotAIdx}-${videoSlotBIdx}`}
-                  className="flex w-full items-center justify-center gap-[10px] animate-in fade-in duration-300"
+                  className="panel-switch-enter flex w-full items-center justify-center gap-[10px]"
                 >
                   {settingsLoading && identitasVideos.length === 0 ? (
                     <>
@@ -1962,7 +1962,7 @@ export default function ArtSiteView({
                         ? `Open PDF magazine ${activePrintItem.title}`
                         : `Open full detail of ${activePrintItem.title}`
                     }
-                    className={`group relative block w-full cursor-pointer overflow-hidden rounded-none animate-in fade-in duration-200 ${
+                    className={`panel-switch-enter group relative block w-full cursor-pointer overflow-hidden rounded-none ${
                       activePrintItem.category === 'magazine'
                         ? 'aspect-[4/3] max-h-[60vh]'
                         : 'aspect-[4/3] max-h-[60vh]'

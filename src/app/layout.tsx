@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 import GlobalNav from "@/components/GlobalNav";
 import GlobalPdfModal from "@/components/GlobalPdfModal";
 import AuthRecoveryHandler from "@/components/AuthRecoveryHandler";
-import { supabase } from "@/lib/supabase";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { ProjectModeProvider } from "@/context/ProjectModeContext";
@@ -42,27 +41,6 @@ const albertSans = Albert_Sans({
 });
 
 export async function generateMetadata(): Promise<Metadata> {
-  let heroImage = "/api/assets/uploads/profile-fallback.webp";
-
-  try {
-    const { data } = await supabase
-      .from('site_settings')
-      .select('key, value');
-
-    if (data) {
-      const settingsMap = data.reduce((acc: any, item: any) => {
-        acc[item.key] = item.value;
-        return acc;
-      }, {});
-
-      if (settingsMap.hero_image) {
-        heroImage = settingsMap.hero_image;
-      }
-    }
-  } catch (e) {
-    console.error("Error fetching site settings for metadata:", e);
-  }
-
   // Primary SEO Title & Description on https://dri4n.com directly targeting
   // "Adrian", "Adrian", "Adrian Teknik Informatika", "Adrian Unhas", "Universitas Hasanuddin"
   const siteTitle =

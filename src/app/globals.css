@@ -90,10 +90,24 @@
   }
 
   * { @apply border-border-subtle; }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 68px;
+  }
   body {
     @apply bg-canvas text-on-dark antialiased font-sans;
     transition: background-color 0.3s ease, color 0.3s ease;
     font-feature-settings: "ss01", "ss02", "cv01", "cv11";
+    overflow-x: clip;
+  }
+
+  /* Tactile press feedback on buttons & links */
+  button:not(:disabled),
+  a[href] {
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  button:not(:disabled):active {
+    transform: scale(0.98);
   }
 
   /* Accessible keyboard focus indicator (WCAG 2.2 AA) */
@@ -374,9 +388,70 @@ input:-webkit-autofill:active {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
   .art-marquee-track-left,
   .art-marquee-track-right {
     animation: none !important;
     transform: none !important;
   }
+  .page-transition-enter,
+  .panel-switch-enter {
+    animation: none !important;
+  }
+}
+
+/* Native Cross-Document & Route View Transitions */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: vt-fade-out 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-new(root) {
+  animation: vt-fade-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes vt-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes vt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* GPU-composited Route & Menu/Tab Panel Transitions */
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes panel-switch {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.page-transition-enter {
+  animation: page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.panel-switch-enter {
+  animation: panel-switch 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }

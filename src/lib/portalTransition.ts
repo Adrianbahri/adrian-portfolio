@@ -33,8 +33,8 @@ function tryRevealTarget() {
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       const fadeAnim = portal.overlay.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 340,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        duration: 280,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
         fill: 'forwards',
       });
       fadeAnim.onfinish = () => {
@@ -182,8 +182,8 @@ export function navigateWithCirclePortal(
       { transform: 'scale(1)', opacity: 1 },
     ],
     {
-      duration: 380,
-      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      duration: 340,
+      easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
       fill: 'forwards',
     }
   );
@@ -191,7 +191,7 @@ export function navigateWithCirclePortal(
   // Start loading the destination route in parallel right as the circle expands
   window.setTimeout(() => {
     router.push(href);
-  }, 140);
+  }, 80);
 
   // Phase 2: Mark expansion complete — veil stays up until signalPortalRouteReady(targetPath) fires!
   expandAnim.onfinish = () => {
