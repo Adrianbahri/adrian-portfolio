@@ -258,6 +258,50 @@ export function PrintAdminEditor() {
                 className="w-full rounded border border-[#262626] bg-[#0e0e0e] px-2 py-1 text-[11px] text-[#c0c0c0]"
               />
 
+              {/* Optional Magazine PDF URL + Upload */}
+              <div className="flex items-center gap-1.5">
+                <input
+                  type="text"
+                  value={item.pdfUrl || ''}
+                  onChange={(e) => {
+                    const next = [...config.items];
+                    next[idx] = { ...next[idx], pdfUrl: e.target.value };
+                    setConfig((prev) => ({ ...prev, items: next }));
+                  }}
+                  placeholder="PDF URL (opsional, untuk buka di PDF Reader)..."
+                  className="min-w-0 flex-1 rounded border border-[#262626] bg-[#0e0e0e] px-2 py-1 font-mono text-[10.5px] text-[#a3a3a3]"
+                />
+                <label className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded bg-[#262626] px-2 py-1 text-[10.5px] text-[#ededed] hover:bg-[#333]">
+                  {uploadingKey === `${item.id}-pdf` ? (
+                    <Loader2 size={10} className="animate-spin" />
+                  ) : (
+                    <Upload size={10} />
+                  )}
+                  <span>PDF</span>
+                  <input
+                    type="file"
+                    accept="application/pdf"
+                    className="hidden"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      setUploadingKey(`${item.id}-pdf`);
+                      try {
+                        const url = await uploadFile(file, 'print-pdf');
+                        const next = [...config.items];
+                        next[idx] = { ...next[idx], pdfUrl: url };
+                        setConfig((prev) => ({ ...prev, items: next }));
+                      } catch (err: any) {
+                        alert('Upload PDF gagal: ' + err.message);
+                      } finally {
+                        setUploadingKey(null);
+                        e.target.value = '';
+                      }
+                    }}
+                  />
+                </label>
+              </div>
+
               {/* Multi-Spread Upload */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between">

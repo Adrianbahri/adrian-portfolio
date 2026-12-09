@@ -150,8 +150,8 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
           if (!isMounted) return;
           const page = await pdf.getPage(i);
           
-          // Render at high resolution so it remains sharp when zoomed in!
-          const viewport = page.getViewport({ scale: 2.0 });
+          // Crisp 1.5x scale for fast 60-page magazine rendering without excessive RAM
+          const viewport = page.getViewport({ scale: 1.5 });
           const canvas = document.createElement('canvas');
           const context = canvas.getContext('2d');
           
@@ -159,13 +159,18 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
             canvas.height = viewport.height;
             canvas.width = viewport.width;
             await page.render({ canvasContext: context, viewport }).promise;
-            pageImages.push(canvas.toDataURL('image/jpeg', 0.95));
+            pageImages.push(canvas.toDataURL('image/jpeg', 0.88));
             setProgress(Math.round((i / numPages) * 100));
+            // Stream pages progressively starting from page 1 so large magazines open immediately
+            if (isMounted && (i === 1 || i % 3 === 0 || i === numPages)) {
+              setPages([...pageImages]);
+              if (i === 1) setLoading(false);
+            }
           }
         }
 
         if (isMounted) {
-          setPages(pageImages);
+          setPages([...pageImages]);
           setLoading(false);
         }
       } catch (err) {

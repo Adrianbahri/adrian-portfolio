@@ -1965,6 +1965,14 @@ export default function ArtSiteView({
                     onFocus={() => setActivePrintIdx(idx)}
                     onClick={() => {
                       setActivePrintIdx(idx);
+                      if (item.pdfUrl) {
+                        window.dispatchEvent(
+                          new CustomEvent('open-pdf-reader', {
+                            detail: { url: item.pdfUrl, title: item.title },
+                          })
+                        );
+                        return;
+                      }
                       setTargetSlideIdx(0);
                       setPrintLightboxIdx(idx);
                     }}
@@ -2030,17 +2038,40 @@ export default function ArtSiteView({
                     key={activePrintItem.id}
                     type="button"
                     onClick={() => {
+                      if (activePrintItem.pdfUrl) {
+                        window.dispatchEvent(
+                          new CustomEvent('open-pdf-reader', {
+                            detail: {
+                              url: activePrintItem.pdfUrl,
+                              title: activePrintItem.title,
+                            },
+                          })
+                        );
+                        return;
+                      }
                       setTargetSlideIdx(0);
                       setPrintLightboxIdx(safePrintIdx);
                     }}
-                    aria-label={`Open full detail of ${activePrintItem.title}`}
-                    className="group relative block aspect-[4/3] max-h-[60vh] w-full cursor-pointer overflow-hidden rounded-none animate-in fade-in duration-200"
+                    aria-label={
+                      activePrintItem.pdfUrl
+                        ? `Open PDF magazine ${activePrintItem.title}`
+                        : `Open full detail of ${activePrintItem.title}`
+                    }
+                    className={`group relative block w-full cursor-pointer overflow-hidden rounded-none animate-in fade-in duration-200 ${
+                      activePrintItem.category === 'magazine'
+                        ? 'aspect-[4/3] max-h-[60vh]'
+                        : 'aspect-[4/3] max-h-[60vh]'
+                    }`}
                     style={{ backgroundColor: palette.surface }}
                   >
                     <img
                       src={activePrintItem.image}
                       alt={activePrintItem.title}
-                      className="block h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.02]"
+                      className={`block h-full w-full transition-transform duration-300 ease-out group-hover:scale-[1.02] ${
+                        activePrintItem.category === 'magazine'
+                          ? 'object-contain py-3'
+                          : 'object-cover'
+                      }`}
                     />
                   </button>
 
@@ -2051,9 +2082,15 @@ export default function ArtSiteView({
                     </span>
                     <span
                       className="shrink-0 tabular-nums"
-                      style={{ color: palette.inkMuted }}
+                      style={{
+                        color: activePrintItem.pdfUrl
+                          ? palette.accent
+                          : palette.inkMuted,
+                      }}
                     >
-                      {1 + (activePrintItem.extraImages?.length || 0)} FRAMES
+                      {activePrintItem.pdfUrl
+                        ? 'READ PDF ↗'
+                        : `${1 + (activePrintItem.extraImages?.length || 0)} FRAMES`}
                     </span>
                   </div>
                 </>

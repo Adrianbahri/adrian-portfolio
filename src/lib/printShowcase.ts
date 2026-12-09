@@ -10,6 +10,7 @@ export interface PrintWorkItem {
   narrative: string;
   image: string;
   extraImages: string[];
+  pdfUrl?: string;
 }
 
 export interface PrintShowcaseConfig {
