@@ -22,6 +22,7 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
   const [pages, setPages] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [progress, setProgress] = useState(0);
+  const [statusLabel, setStatusLabel] = useState('DOWNLOADING DOCUMENT...');
   const [scale, setScale] = useState(1.0); // State to handle dynamic zooming (0.5 to 2.0)
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
   const scaleRef = useRef(scale);
@@ -141,10 +142,35 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
     const extractPages = async () => {
       try {
         const pdfjs = await loadPdfJs();
-        const loadingTask = pdfjs.getDocument(pdfUrl);
+        // Resolve /api/assets/... directly to the public storage CDN to skip proxy latency & enable HTTP 206 Range streaming
+        const baseUrl = (
+          process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
+        )
+          .trim()
+          .replace(/\/$/, '');
+        const resolvedPdfUrl = pdfUrl.startsWith('/api/assets/')
+          ? `${baseUrl}/storage/v1/object/public/portfolio-assets/${pdfUrl.replace(/^\/api\/assets\//, '')}`
+          : pdfUrl;
+
+        const loadingTask = pdfjs.getDocument({
+          url: resolvedPdfUrl,
+          rangeChunkSize: 262144, // 256KB chunks for fast page-1 streaming
+          disableAutoFetch: true,
+        });
+
+        loadingTask.onProgress = (data: { loaded?: number; total?: number }) => {
+          if (!isMounted) return;
+          if (data?.total && data.total > 0 && data.loaded) {
+            const pct = Math.min(99, Math.round((data.loaded / data.total) * 100));
+            setProgress(pct);
+            setStatusLabel('DOWNLOADING DOCUMENT...');
+          }
+        };
+
         const pdf = await loadingTask.promise;
         const numPages = pdf.numPages;
         const pageImages: string[] = [];
+        if (isMounted) setStatusLabel('RENDERING PAGES...');
 
         for (let i = 1; i <= numPages; i++) {
           if (!isMounted) return;
@@ -403,7 +429,7 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
                   className="font-mono text-[10px] uppercase tracking-[0.2em]"
                   style={{ color: 'var(--art-ink-muted)' }}
                 >
-                  Loading Document...
+                  {statusLabel}
                 </p>
                 <p
                   className="font-mono text-[12px] font-medium"

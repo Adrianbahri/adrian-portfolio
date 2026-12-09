@@ -49,10 +49,10 @@ async function proxyAsset(
     // Construct the direct public CDN URL of the storage object
     const publicUrl = `${supabaseUrl.replace(/\/$/, '')}/storage/v1/object/public/portfolio-assets/${fullPath}`;
 
-    // Redirect video files directly to the public storage CDN (api.dri4n.com + Cloudflare).
-    // This avoids Vercel serverless payload/WAF issues on large MP4s (50MB+) and enables native HTTP 206 Range streaming.
+    // Redirect large binary assets (video & PDF) directly to the public storage CDN (api.dri4n.com + Cloudflare).
+    // This avoids Vercel serverless payload/WAF issues on large files and enables native HTTP 206 Range streaming.
     const ext = fullPath.split('.').pop()?.toLowerCase() || '';
-    if (['mp4', 'm4v', 'webm', 'mov'].includes(ext)) {
+    if (['mp4', 'm4v', 'webm', 'mov', 'pdf'].includes(ext)) {
       return new Response(null, {
         status: 307,
         headers: {
