@@ -4,6 +4,7 @@ export interface IdentitasVideoItem {
   id: string;
   title: string;
   mediaUrl: string; // direct .mp4/.webm/.mov, YouTube URL, or poster image
+  thumbnailUrl?: string; // optional custom cover thumbnail (loads instantly before video download)
 }
 
 export interface IdentitasDesignItem {

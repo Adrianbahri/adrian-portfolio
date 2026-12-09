@@ -32,6 +32,7 @@ import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
 
 type LibraryTarget =
   | { kind: 'video'; idx: number }
+  | { kind: 'video-thumb'; idx: number }
   | { kind: 'design-cover'; idx: number }
   | { kind: 'design-slide'; idx: number }
   | null;
@@ -79,6 +80,17 @@ export function IdentitasAdminEditor() {
           next[libraryTarget.idx] = {
             ...next[libraryTarget.idx],
             mediaUrl: url,
+          };
+        }
+        return { ...prev, videos: next };
+      });
+    } else if (libraryTarget.kind === 'video-thumb') {
+      setConfig((prev) => {
+        const next = [...prev.videos];
+        if (next[libraryTarget.idx]) {
+          next[libraryTarget.idx] = {
+            ...next[libraryTarget.idx],
+            thumbnailUrl: url,
           };
         }
         return { ...prev, videos: next };
@@ -411,7 +423,13 @@ export function IdentitasAdminEditor() {
                   </span>
                 </div>
                 <div className="relative aspect-[9/16] w-[52px] shrink-0 overflow-hidden rounded border border-[#262626] bg-[#0b0b0b]">
-                  {isDirectVideo ? (
+                  {v.thumbnailUrl ? (
+                    <img
+                      src={v.thumbnailUrl}
+                      alt={v.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : isDirectVideo ? (
                     <video
                       key={v.mediaUrl}
                       src={`${v.mediaUrl}#t=0.5`}
@@ -511,6 +529,18 @@ export function IdentitasAdminEditor() {
                   >
                     <ImageIcon size={12} />
                     <span>Library</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLibraryTarget({ kind: 'video-thumb', idx })}
+                    title="Pilih thumbnail sampul kustom (opsional)"
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1.5 text-[11px] transition-colors ${
+                      v.thumbnailUrl
+                        ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20'
+                        : 'border-[#2e2e2e] bg-[#1a1a1a] text-[#a3a3a3] hover:text-[#ededed]'
+                    }`}
+                  >
+                    <span>{v.thumbnailUrl ? 'Thumb ✓' : 'Thumb'}</span>
                   </button>
                   <button
                     type="button"
@@ -912,7 +942,9 @@ export function IdentitasAdminEditor() {
         onSelect={handleLibrarySelect}
         defaultFilter={libraryTarget?.kind === 'video' ? 'video' : 'image'}
         title={
-          libraryTarget?.kind === 'design-cover'
+          libraryTarget?.kind === 'video-thumb'
+            ? 'Pilih Thumbnail Sampul Video'
+            : libraryTarget?.kind === 'design-cover'
             ? 'Pilih Cover Design dari Media Library'
             : libraryTarget?.kind === 'design-slide'
             ? 'Tambah Slide Design dari Media Library'

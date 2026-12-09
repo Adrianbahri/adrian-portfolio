@@ -43,6 +43,7 @@ import {
 } from '@/lib/portalTransition';
 import StackedPhoneMediaPreview from '@/components/StackedPhoneMediaPreview';
 import OrgPhonePerspectivePreview from '@/components/OrgPhonePerspectivePreview';
+import { IdentitasVideoSlot } from '@/components/IdentitasVideoSlot';
 import '@/styles/shahriyar.css';
 
 export interface IndustrialPhotoItem {
@@ -1467,7 +1468,7 @@ export default function ArtSiteView({
                 })}
               </div>
 
-              {/* MODE 1: VIDEOS — Dual Side-by-Side True 9:16 Vertical Screens (No Cropping) */}
+              {/* MODE 1: VIDEOS — Dual Side-by-Side True 9:16 Vertical Screens (Grayscale Preview -> Color on Play) */}
               {identitasMode === 'videos' && (
                 <div
                   key={`id-vids-${videoSlotAIdx}-${videoSlotBIdx}`}
@@ -1475,59 +1476,18 @@ export default function ArtSiteView({
                 >
                   {[videoSlotA, videoSlotB].filter(Boolean).map((vid, slotI) => {
                     if (!vid) return null;
-                    const ytEmbed = toYouTubeEmbedUrl(vid.mediaUrl, {
-                      autoplay: true,
-                      mute: true,
-                      loop: false,
-                    });
-                    const isDirectVideo = isVideoMediaUrl(vid.mediaUrl);
                     return (
-                      <div
+                      <IdentitasVideoSlot
                         key={`${vid.id}-${slotI}`}
-                        className="relative aspect-[9/16] w-1/2 overflow-hidden rounded-none sm:h-[66vh] sm:max-h-[620px] sm:w-auto"
-                        style={{ backgroundColor: palette.surface }}
-                      >
-                        {ytEmbed ? (
-                          <iframe
-                            src={ytEmbed}
-                            title={vid.title}
-                            onLoad={(e) => {
-                              try {
-                                e.currentTarget.contentWindow?.postMessage(
-                                  JSON.stringify({ event: 'listening' }),
-                                  '*'
-                                );
-                              } catch {
-                                // ignore cross-origin handshake errors
-                              }
-                            }}
-                            allow="autoplay; encrypted-media; picture-in-picture"
-                            allowFullScreen
-                            className="h-full w-full border-0"
-                          />
-                        ) : isDirectVideo ? (
-                          <video
-                            src={vid.mediaUrl}
-                            autoPlay
-                            muted
-                            playsInline
-                            preload="auto"
-                            loop={identitasVideos.length <= 2}
-                            onEnded={() => {
-                              if (identitasVideos.length > 2) {
-                                advanceVideoSlot(slotI === 0 ? 0 : 1);
-                              }
-                            }}
-                            className="block h-full w-full object-cover"
-                          />
-                        ) : vid.mediaUrl ? (
-                          <img
-                            src={vid.mediaUrl}
-                            alt={vid.title}
-                            className="block h-full w-full object-cover"
-                          />
-                        ) : null}
-                      </div>
+                        vid={vid}
+                        palette={palette}
+                        loopSingle={identitasVideos.length <= 2}
+                        onEnded={() => {
+                          if (identitasVideos.length > 2) {
+                            advanceVideoSlot(slotI === 0 ? 0 : 1);
+                          }
+                        }}
+                      />
                     );
                   })}
                 </div>
