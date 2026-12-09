@@ -20,6 +20,10 @@ interface IdentitasVideoSlotProps {
     inkMuted: string;
     accent: string;
   };
+  isMuted: boolean;
+  onToggleMute: () => void;
+  onForceMute: () => void;
+  onRequestUnmute: () => void;
   loopSingle: boolean;
   onEnded: () => void;
 }
@@ -29,11 +33,14 @@ type PlayPhase = 'idle' | 'loading' | 'playing' | 'paused';
 export function IdentitasVideoSlot({
   vid,
   palette,
+  isMuted,
+  onToggleMute,
+  onForceMute,
+  onRequestUnmute,
   loopSingle,
   onEnded,
 }: IdentitasVideoSlotProps) {
   const [phase, setPhase] = useState<PlayPhase>('idle');
-  const [muted, setMuted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -51,20 +58,29 @@ export function IdentitasVideoSlot({
     setHasError(false);
   }, [vid.id, vid.mediaUrl]);
 
+  // Keep DOM <video>.muted strictly synced with parent exclusive-audio state
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
+
   const handleStartPlay = () => {
     setHasError(false);
     setPhase('loading');
+    // Unmute this slot exclusively (auto-mutes the other slot so audio never clashes)
+    onRequestUnmute();
     // Trigger play on next frame once active <video> is mounted/ready
     requestAnimationFrame(() => {
       const el = videoRef.current;
       if (!el) return;
-      el.muted = muted;
+      el.muted = false;
       const p = el.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
           // Fallback to muted playback if browser blocks audio
           el.muted = true;
-          setMuted(true);
+          onForceMute();
           el.play().catch(() => {
             setPhase('idle');
           });
@@ -87,11 +103,7 @@ export function IdentitasVideoSlot({
 
   const handleToggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();
-    const nextMuted = !muted;
-    setMuted(nextMuted);
-    if (videoRef.current) {
-      videoRef.current.muted = nextMuted;
-    }
+    onToggleMute();
   };
 
   // Static image fallback (not video and not YouTube)
@@ -217,7 +229,7 @@ export function IdentitasVideoSlot({
           src={vid.mediaUrl}
           poster={vid.thumbnailUrl || undefined}
           autoPlay
-          muted={muted}
+          muted={isMuted}
           playsInline
           preload="auto"
           loop={loopSingle}
@@ -324,26 +336,41 @@ export function IdentitasVideoSlot({
         </button>
       )}
 
-      {/* Minimal Bottom-Right Controls while Playing */}
-      {phase === 'playing' && (
-        <div className="absolute bottom-2.5 right-2.5 flex items-center gap-1.5 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-          <button
-            type="button"
-            onClick={handleTogglePause}
-            aria-label="Jeda video"
-            className="flex h-7 w-7 cursor-pointer items-center justify-center border bg-black/70 text-white transition-colors hover:bg-black/90"
-            style={{ borderColor: 'rgba(255,255,255,0.2)' }}
-          >
-            <Pause size={12} />
-          </button>
+      {/* Always-visible Speaker Volume On/Off + Pause Controls while Active */}
+      {phase !== 'idle' && (
+        <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5">
+          {phase === 'playing' && (
+            <button
+              type="button"
+              onClick={handleTogglePause}
+              aria-label="Jeda video"
+              title="Jeda video"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center border bg-black/75 text-white transition-colors hover:bg-black/95"
+              style={{ borderColor: 'rgba(255,255,255,0.22)' }}
+            >
+              <Pause size={12} />
+            </button>
+          )}
           <button
             type="button"
             onClick={handleToggleMute}
-            aria-label={muted ? 'Nyalakan suara' : 'Bisukan suara'}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center border bg-black/70 text-white transition-colors hover:bg-black/90"
-            style={{ borderColor: 'rgba(255,255,255,0.2)' }}
+            aria-label={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
+            title={
+              isMuted
+                ? 'Volume OFF — klik untuk nyalakan (otomatis mute video lain)'
+                : 'Volume ON — klik untuk bisukan'
+            }
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2.5 font-mono text-[10px] uppercase tracking-wider transition-colors"
+            style={{
+              borderColor: !isMuted ? palette.accent : 'rgba(255,255,255,0.22)',
+              backgroundColor: !isMuted
+                ? 'rgba(10,10,10,0.88)'
+                : 'rgba(10,10,10,0.72)',
+              color: !isMuted ? palette.accent : 'rgba(255,255,255,0.78)',
+            }}
           >
-            {muted ? <VolumeX size={12} /> : <Volume2 size={12} />}
+            {isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
+            <span>{isMuted ? 'OFF' : 'ON'}</span>
           </button>
         </div>
       )}

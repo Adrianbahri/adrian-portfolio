@@ -285,6 +285,7 @@ export default function ArtSiteView({
   const [orgPaused, setOrgPaused] = useState(false);
   const [identitasMode, setIdentitasMode] =
     useState<IdentitasModeKey>('videos');
+  const [unmutedVideoSlot, setUnmutedVideoSlot] = useState<number | null>(null);
   const [videoSlots, setVideoSlots] = useState<[number, number]>([0, 1]);
   const [nextVideoSlot, setNextVideoSlot] = useState<0 | 1>(0);
   const [designSlots, setDesignSlots] = useState<[number, number]>([0, 1]);
@@ -1481,6 +1482,18 @@ export default function ArtSiteView({
                         key={`${vid.id}-${slotI}`}
                         vid={vid}
                         palette={palette}
+                        isMuted={unmutedVideoSlot !== slotI}
+                        onToggleMute={() =>
+                          setUnmutedVideoSlot((prev) =>
+                            prev === slotI ? null : slotI
+                          )
+                        }
+                        onForceMute={() =>
+                          setUnmutedVideoSlot((prev) =>
+                            prev === slotI ? null : prev
+                          )
+                        }
+                        onRequestUnmute={() => setUnmutedVideoSlot(slotI)}
                         loopSingle={identitasVideos.length <= 2}
                         onEnded={() => {
                           if (identitasVideos.length > 2) {
