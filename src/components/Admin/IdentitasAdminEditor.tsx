@@ -5,6 +5,7 @@ import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { purgeSystemCache } from '@/lib/utils';
 import {
   DEFAULT_IDENTITAS_SHOWCASE,
+  getYouTubeId,
   isDefaultMockDesigns,
   isDefaultMockDocs,
   mapDesignThemesToIdentitasDesigns,
@@ -13,7 +14,9 @@ import {
   type IdentitasModeKey,
   type IdentitasShowcaseConfig,
 } from '@/lib/identitasShowcase';
+import { isVideoMediaUrl } from '@/lib/mediaShowcase';
 import {
+  Film,
   Image as ImageIcon,
   Loader2,
   Plus,
@@ -307,14 +310,51 @@ export function IdentitasAdminEditor() {
           </div>
 
           <div className="space-y-2.5">
-            {config.videos.map((v, idx) => (
+            {config.videos.map((v, idx) => {
+              const isDirectVideo = isVideoMediaUrl(v.mediaUrl);
+              const ytId = getYouTubeId(v.mediaUrl);
+              return (
               <div
                 key={v.id}
-                className="grid grid-cols-1 items-center gap-2 rounded border border-[#262626] bg-[#121212] p-3 md:grid-cols-[44px_1fr_1.4fr_auto]"
+                className="grid grid-cols-1 items-center gap-3 rounded border border-[#262626] bg-[#121212] p-3 md:grid-cols-[28px_52px_1fr_1.4fr_auto]"
               >
                 <span className="font-mono text-xs text-[#f59e0b]">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
+                <div className="relative aspect-[9/16] w-[52px] shrink-0 overflow-hidden rounded border border-[#262626] bg-[#0b0b0b]">
+                  {isDirectVideo ? (
+                    <video
+                      src={`${v.mediaUrl}#t=0.1`}
+                      muted
+                      playsInline
+                      loop
+                      preload="metadata"
+                      onMouseEnter={(e) => {
+                        e.currentTarget.play().catch(() => {});
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.pause();
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : ytId ? (
+                    <img
+                      src={`https://img.youtube.com/vi/${ytId}/hqdefault.jpg`}
+                      alt={v.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : v.mediaUrl ? (
+                    <img
+                      src={v.mediaUrl}
+                      alt={v.title}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[#52525b]">
+                      <Film size={16} aria-hidden="true" />
+                    </div>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={v.title}
@@ -389,7 +429,8 @@ export function IdentitasAdminEditor() {
                   </button>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -759,6 +800,7 @@ export function IdentitasAdminEditor() {
         isOpen={libraryTarget !== null}
         onClose={() => setLibraryTarget(null)}
         onSelect={handleLibrarySelect}
+        defaultFilter={libraryTarget?.kind === 'video' ? 'video' : 'image'}
         title={
           libraryTarget?.kind === 'design-cover'
             ? 'Pilih Cover Design dari Media Library'

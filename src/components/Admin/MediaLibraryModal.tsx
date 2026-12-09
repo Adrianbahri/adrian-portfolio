@@ -1,28 +1,47 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Image as ImageIcon, Plus, Loader2, Check, Trash2 } from 'lucide-react';
+import { X, Image as ImageIcon, Plus, Loader2, Check, Trash2, Film } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
+
+const VIDEO_EXTS = new Set(['mp4', 'webm', 'mov', 'm4v']);
+const IMAGE_EXTS = new Set(['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif']);
+
+function isVideoAsset(url: string): boolean {
+  const ext = url.split('?')[0].split('.').pop()?.toLowerCase() || '';
+  return VIDEO_EXTS.has(ext);
+}
+
+type MediaFilter = 'all' | 'image' | 'video';
 
 interface MediaLibraryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelect: (url: string) => void;
   title?: string;
+  defaultFilter?: MediaFilter;
 }
 
-export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "Select from Media Library" }: MediaLibraryModalProps) {
+export default function MediaLibraryModal({
+  isOpen,
+  onClose,
+  onSelect,
+  title = 'Select from Media Library',
+  defaultFilter = 'all',
+}: MediaLibraryModalProps) {
   const [photos, setPhotos] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [selectedUrl, setSelectedUrl] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [filter, setFilter] = useState<MediaFilter>(defaultFilter);
 
   useEffect(() => {
     if (isOpen) {
+      setFilter(defaultFilter);
       fetchPhotos();
       setSelectedUrl(null);
     }
-  }, [isOpen]);
+  }, [isOpen, defaultFilter]);
 
   const fetchPhotos = async () => {
     setLoading(true);
@@ -85,13 +104,13 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
         return dateB - dateA;
       });
 
-      // Filter image and PDF types to display in the selector grid
-      const imageAssets = allAssets.filter(asset => {
-        const ext = asset.name.split('.').pop()?.toLowerCase();
-        return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'svg', 'avif', 'pdf'].includes(ext || '');
+      // Filter image, video, and PDF types to display in the selector grid
+      const mediaAssets = allAssets.filter(asset => {
+        const ext = asset.name.split('.').pop()?.toLowerCase() || '';
+        return IMAGE_EXTS.has(ext) || VIDEO_EXTS.has(ext) || ext === 'pdf';
       });
 
-      setPhotos(imageAssets);
+      setPhotos(mediaAssets);
     } catch (err) {
       console.error('Error fetching global storage assets:', err);
     } finally {
@@ -176,6 +195,15 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
 
   if (!isOpen) return null;
 
+  const filteredPhotos = photos.filter((photo) => {
+    if (filter === 'video') return isVideoAsset(photo.image_url);
+    if (filter === 'image') return !isVideoAsset(photo.image_url);
+    return true;
+  });
+
+  const videoCount = photos.filter((p) => isVideoAsset(p.image_url)).length;
+  const imageCount = photos.length - videoCount;
+
   return (
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/80"
@@ -215,9 +243,33 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
         <div className="flex-1 overflow-y-auto p-5 sm:p-6 custom-scrollbar">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-            <p className="text-xs font-mono text-[#a1a1aa] uppercase tracking-wider">
-              {photos.length} assets in storage
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-xs font-mono text-[#a1a1aa] uppercase tracking-wider">
+                {filteredPhotos.length} assets in storage
+              </p>
+              <div className="inline-flex rounded-[6px] border border-[#27272a] bg-[#0e0e0f] p-0.5">
+                {(
+                  [
+                    { key: 'all', label: `All (${photos.length})` },
+                    { key: 'image', label: `Images (${imageCount})` },
+                    { key: 'video', label: `Videos (${videoCount})` },
+                  ] as Array<{ key: MediaFilter; label: string }>
+                ).map(({ key, label }) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setFilter(key)}
+                    className={`cursor-pointer rounded-[4px] px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-wider transition-colors ${
+                      filter === key
+                        ? 'bg-[#27272a] text-[#f1eee9] font-semibold'
+                        : 'text-[#a1a1aa] hover:text-[#f1eee9]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <label className="cursor-pointer min-h-[40px] bg-[#ff5a3d] text-[#0e0e0f] px-4 py-2 rounded-[6px] text-xs font-semibold hover:bg-[#ff7056] transition-colors inline-flex items-center gap-2">
               {isUploading ? (
@@ -229,7 +281,7 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
               <input
                 type="file"
                 className="hidden"
-                accept="image/*"
+                accept="image/*,video/*,application/pdf"
                 onChange={handleUpload}
                 disabled={isUploading}
               />
@@ -242,17 +294,22 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
               <Loader2 size={18} className="animate-spin text-[#ff5a3d]" aria-hidden="true" />
               <span>Loading storage assets...</span>
             </div>
-          ) : photos.length === 0 ? (
+          ) : filteredPhotos.length === 0 ? (
             <div className="h-[40vh] flex flex-col items-center justify-center border border-dashed border-[#27272a] rounded-[8px] text-[#a1a1aa] gap-2 p-6 text-center">
               <ImageIcon size={28} aria-hidden="true" className="text-[#71717a]" />
-              <p className="text-sm font-medium text-[#f1eee9]">Media library is empty</p>
-              <p className="text-xs text-[#a1a1aa]">Upload an image using the button above to get started.</p>
+              <p className="text-sm font-medium text-[#f1eee9]">
+                {filter === 'video' ? 'No videos found' : 'Media library is empty'}
+              </p>
+              <p className="text-xs text-[#a1a1aa]">
+                Upload an image or video using the button above to get started.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-              {photos.map((photo) => {
+              {filteredPhotos.map((photo) => {
                 const isSelected = selectedUrl === photo.image_url;
                 const fileName = photo.image_url.split('/').pop() || 'Asset';
+                const isVideo = isVideoAsset(photo.image_url);
                 return (
                   <div
                     key={photo.id}
@@ -288,6 +345,29 @@ export default function MediaLibraryModal({ isOpen, onClose, onSelect, title = "
                           <span className="text-[10px] font-mono uppercase tracking-wider">
                             PDF
                           </span>
+                        </div>
+                      ) : isVideo ? (
+                        <div className="relative w-full h-full bg-[#09090b]">
+                          <video
+                            src={`${photo.image_url}#t=0.1`}
+                            muted
+                            playsInline
+                            loop
+                            preload="metadata"
+                            onMouseEnter={(e) => {
+                              e.currentTarget.play().catch(() => {});
+                            }}
+                            onMouseLeave={(e) => {
+                              e.currentTarget.pause();
+                            }}
+                            className="w-full h-full object-cover"
+                          />
+                          {!isSelected && (
+                            <span className="pointer-events-none absolute top-2 right-2 inline-flex items-center gap-1 rounded-[4px] bg-black/75 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#f59e0b]">
+                              <Film size={10} aria-hidden="true" />
+                              VID
+                            </span>
+                          )}
                         </div>
                       ) : (
                         <img

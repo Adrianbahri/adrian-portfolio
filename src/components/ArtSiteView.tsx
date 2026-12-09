@@ -1511,18 +1511,22 @@ export default function ArtSiteView({
                             autoPlay
                             muted
                             playsInline
+                            preload="auto"
+                            loop={identitasVideos.length <= 2}
                             onEnded={() => {
-                              advanceVideoSlot(slotI === 0 ? 0 : 1);
+                              if (identitasVideos.length > 2) {
+                                advanceVideoSlot(slotI === 0 ? 0 : 1);
+                              }
                             }}
                             className="block h-full w-full object-cover"
                           />
-                        ) : (
+                        ) : vid.mediaUrl ? (
                           <img
                             src={vid.mediaUrl}
                             alt={vid.title}
                             className="block h-full w-full object-cover"
                           />
-                        )}
+                        ) : null}
                       </div>
                     );
                   })}
