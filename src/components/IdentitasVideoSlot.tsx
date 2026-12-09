@@ -1,7 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Pause, Play, Volume2, VolumeX } from 'lucide-react';
+import {
+  Loader2,
+  Pause,
+  Play,
+  SkipForward,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import {
   getYouTubeId,
   toYouTubeEmbedUrl,
@@ -24,11 +31,27 @@ interface IdentitasVideoSlotProps {
   onToggleMute: () => void;
   onForceMute: () => void;
   onRequestUnmute: () => void;
+  onPlayingChange: (playing: boolean) => void;
+  canSkip: boolean;
+  onSkip: () => void;
   loopSingle: boolean;
   onEnded: () => void;
 }
 
 type PlayPhase = 'idle' | 'loading' | 'playing' | 'paused';
+
+function resolveDirectMediaUrl(url: string): string {
+  if (!url || !url.startsWith('/api/assets/')) return url;
+  const baseUrl = (
+    process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
+  )
+    .trim()
+    .replace(/\/$/, '');
+  return `${baseUrl}/storage/v1/object/public/portfolio-assets/${url.replace(
+    /^\/api\/assets\//,
+    ''
+  )}`;
+}
 
 export function IdentitasVideoSlot({
   vid,
@@ -37,12 +60,20 @@ export function IdentitasVideoSlot({
   onToggleMute,
   onForceMute,
   onRequestUnmute,
+  onPlayingChange,
+  canSkip,
+  onSkip,
   loopSingle,
   onEnded,
 }: IdentitasVideoSlotProps) {
   const [phase, setPhase] = useState<PlayPhase>('idle');
   const [hasError, setHasError] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  const directMediaUrl = resolveDirectMediaUrl(vid.mediaUrl);
+  const directThumbUrl = vid.thumbnailUrl
+    ? resolveDirectMediaUrl(vid.thumbnailUrl)
+    : undefined;
 
   const ytId = getYouTubeId(vid.mediaUrl);
   const ytEmbed = toYouTubeEmbedUrl(vid.mediaUrl, {
@@ -58,6 +89,14 @@ export function IdentitasVideoSlot({
     setHasError(false);
   }, [vid.id, vid.mediaUrl]);
 
+  const onPlayingChangeRef = useRef(onPlayingChange);
+  onPlayingChangeRef.current = onPlayingChange;
+
+  // Report playing status to parent for orange/gray number badge
+  useEffect(() => {
+    onPlayingChangeRef.current(phase === 'playing');
+  }, [phase]);
+
   // Keep DOM <video>.muted strictly synced with parent exclusive-audio state
   useEffect(() => {
     if (videoRef.current) {
@@ -68,9 +107,7 @@ export function IdentitasVideoSlot({
   const handleStartPlay = () => {
     setHasError(false);
     setPhase('loading');
-    // Unmute this slot exclusively (auto-mutes the other slot so audio never clashes)
     onRequestUnmute();
-    // Trigger play on next frame once active <video> is mounted/ready
     requestAnimationFrame(() => {
       const el = videoRef.current;
       if (!el) return;
@@ -78,7 +115,6 @@ export function IdentitasVideoSlot({
       const p = el.play();
       if (p && typeof p.catch === 'function') {
         p.catch(() => {
-          // Fallback to muted playback if browser blocks audio
           el.muted = true;
           onForceMute();
           el.play().catch(() => {
@@ -89,7 +125,8 @@ export function IdentitasVideoSlot({
     });
   };
 
-  const handleTogglePause = () => {
+  const handleTogglePause = (e?: React.MouseEvent) => {
+    e?.stopPropagation();
     const el = videoRef.current;
     if (!el) return;
     if (el.paused) {
@@ -106,16 +143,22 @@ export function IdentitasVideoSlot({
     onToggleMute();
   };
 
-  // Static image fallback (not video and not YouTube)
+  const handleSkipClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setPhase('idle');
+    onSkip();
+  };
+
+  // Static image fallback
   if (!isDirectVideo && !ytEmbed) {
     return (
       <div
         className="relative aspect-[9/16] w-1/2 overflow-hidden rounded-none sm:h-[66vh] sm:max-h-[620px] sm:w-auto"
         style={{ backgroundColor: palette.surface }}
       >
-        {vid.mediaUrl ? (
+        {directMediaUrl ? (
           <img
-            src={vid.mediaUrl}
+            src={directMediaUrl}
             alt={vid.title}
             className="block h-full w-full object-cover"
           />
@@ -127,7 +170,7 @@ export function IdentitasVideoSlot({
   // YouTube mode: grayscale thumbnail -> full color iframe on Play
   if (ytEmbed) {
     const thumbSrc =
-      vid.thumbnailUrl ||
+      directThumbUrl ||
       (ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : '');
 
     return (
@@ -146,27 +189,16 @@ export function IdentitasVideoSlot({
               <img
                 src={thumbSrc}
                 alt={vid.title}
-                className="block h-full w-full object-cover grayscale transition-all duration-500 group-hover:scale-[1.02]"
+                className="block h-full w-full object-cover grayscale transition-transform duration-500 group-hover:scale-[1.02]"
               />
             ) : null}
-            <div className="absolute inset-0 bg-black/35 transition-colors duration-300 group-hover:bg-black/20" />
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5">
-              <span
-                className="flex h-12 w-12 items-center justify-center border transition-all duration-300 group-hover:scale-105"
-                style={{
-                  borderColor: 'rgba(255,255,255,0.35)',
-                  backgroundColor: 'rgba(10,10,10,0.68)',
-                  color: palette.ink,
-                }}
-              >
-                <Play size={18} className="ml-0.5 fill-current" />
-              </span>
-              <span
-                className="font-mono text-[10px] uppercase tracking-[0.14em]"
-                style={{ color: 'rgba(255,255,255,0.85)' }}
-              >
-                PLAY
-              </span>
+            <div className="absolute inset-0 bg-black/30 transition-colors duration-300 group-hover:bg-black/15" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Play
+                size={34}
+                strokeWidth={1.75}
+                className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover:scale-110"
+              />
             </div>
           </button>
         ) : (
@@ -188,15 +220,23 @@ export function IdentitasVideoSlot({
             className="h-full w-full border-0"
           />
         )}
+
+        {canSkip && (
+          <button
+            type="button"
+            onClick={handleSkipClick}
+            aria-label="Video selanjutnya"
+            title="Video selanjutnya"
+            className="absolute bottom-3 right-3 z-10 cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.85)] transition-transform hover:scale-110 hover:text-white"
+          >
+            <SkipForward size={18} strokeWidth={2} />
+          </button>
+        )}
       </div>
     );
   }
 
-  // Direct MP4 / WebM / MOV mode:
-  // Idle = grayscale thumbnail/first-frame + themed Play button (no heavy download yet)
-  // Loading = downloading/buffering spinner overlay
-  // Playing = full color video with click-to-pause & mute toggle
-  const isColor = phase === 'playing';
+  // Direct MP4 / WebM / MOV mode (streams directly from api.dri4n.com CDN without proxy redirect hop)
   const showActiveVideo = phase !== 'idle';
 
   return (
@@ -204,30 +244,30 @@ export function IdentitasVideoSlot({
       className="group relative aspect-[9/16] w-1/2 overflow-hidden rounded-none sm:h-[66vh] sm:max-h-[620px] sm:w-auto"
       style={{ backgroundColor: palette.surface }}
     >
-      {/* Thumbnail / Idle Preview Layer (grayscale until playing) */}
+      {/* Idle Preview Layer (grayscale, zero heavy download until Play) */}
       {!showActiveVideo ? (
-        vid.thumbnailUrl ? (
+        directThumbUrl ? (
           <img
-            src={vid.thumbnailUrl}
+            src={directThumbUrl}
             alt={vid.title}
-            className="block h-full w-full object-cover grayscale transition-all duration-500 group-hover:scale-[1.02]"
+            className="block h-full w-full object-cover grayscale transition-transform duration-500 group-hover:scale-[1.02]"
           />
         ) : (
           <video
-            key={`preview-${vid.mediaUrl}`}
-            src={`${vid.mediaUrl}#t=0.5`}
+            key={`preview-${directMediaUrl}`}
+            src={`${directMediaUrl}#t=0.5`}
             muted
             playsInline
             preload="metadata"
-            className="block h-full w-full object-cover grayscale transition-all duration-500 group-hover:scale-[1.02]"
+            className="block h-full w-full object-cover grayscale"
           />
         )
       ) : (
         <video
           ref={videoRef}
-          key={`play-${vid.mediaUrl}`}
-          src={vid.mediaUrl}
-          poster={vid.thumbnailUrl || undefined}
+          key={`play-${directMediaUrl}`}
+          src={directMediaUrl}
+          poster={directThumbUrl || undefined}
           autoPlay
           muted={isMuted}
           playsInline
@@ -253,127 +293,109 @@ export function IdentitasVideoSlot({
               onEnded();
             }
           }}
-          onClick={handleTogglePause}
-          className={`block h-full w-full cursor-pointer object-cover transition-[filter] duration-700 ease-out ${
-            isColor ? 'grayscale-0' : 'grayscale'
+          onClick={() => handleTogglePause()}
+          className={`block h-full w-full cursor-pointer object-cover ${
+            phase === 'playing' ? '' : 'grayscale'
           }`}
         />
       )}
 
-      {/* Idle Play Button Overlay */}
+      {/* Idle Simple Play Icon (no background box, no border frame) */}
       {phase === 'idle' && (
         <button
           type="button"
           onClick={handleStartPlay}
           aria-label={`Putar ${vid.title}`}
-          className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2.5 bg-black/35 transition-colors duration-300 hover:bg-black/20"
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/25 transition-colors duration-300 hover:bg-black/15"
         >
-          <span
-            className="flex h-12 w-12 items-center justify-center border transition-all duration-300 group-hover:scale-105"
-            style={{
-              borderColor: 'rgba(255,255,255,0.35)',
-              backgroundColor: 'rgba(10,10,10,0.72)',
-              color: palette.ink,
-            }}
-          >
-            <Play size={18} className="ml-0.5 fill-current" />
-          </span>
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.14em]"
-            style={{ color: 'rgba(255,255,255,0.88)' }}
-          >
-            {hasError ? 'RETRY PLAY' : 'PLAY VIDEO'}
-          </span>
+          <Play
+            size={36}
+            strokeWidth={1.75}
+            className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] transition-transform duration-300 group-hover:scale-110"
+          />
+          {hasError && (
+            <span className="sr-only">Coba putar ulang</span>
+          )}
         </button>
       )}
 
-      {/* Loading / Downloading Overlay */}
+      {/* Loading / Buffering Simple Spinner (no box/frame) */}
       {phase === 'loading' && (
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2.5 bg-black/50 backdrop-blur-[2px]">
-          <span
-            className="flex h-12 w-12 items-center justify-center border"
-            style={{
-              borderColor: palette.accent,
-              backgroundColor: 'rgba(10,10,10,0.8)',
-              color: palette.accent,
-            }}
-          >
-            <Loader2 size={18} className="animate-spin" />
-          </span>
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.14em]"
-            style={{ color: palette.ink }}
-          >
-            LOADING...
-          </span>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/35">
+          <Loader2
+            size={30}
+            strokeWidth={2}
+            className="animate-spin drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]"
+            style={{ color: palette.accent }}
+          />
         </div>
       )}
 
-      {/* Paused Overlay */}
+      {/* Paused Simple Play Icon (no box/frame) */}
       {phase === 'paused' && (
         <button
           type="button"
           onClick={handleTogglePause}
           aria-label={`Lanjutkan ${vid.title}`}
-          className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 bg-black/35 transition-colors hover:bg-black/20"
+          className="absolute inset-0 flex cursor-pointer items-center justify-center bg-black/25 transition-colors hover:bg-black/15"
         >
-          <span
-            className="flex h-12 w-12 items-center justify-center border"
-            style={{
-              borderColor: 'rgba(255,255,255,0.35)',
-              backgroundColor: 'rgba(10,10,10,0.72)',
-              color: palette.ink,
-            }}
-          >
-            <Play size={18} className="ml-0.5 fill-current" />
-          </span>
-          <span
-            className="font-mono text-[10px] uppercase tracking-[0.14em]"
-            style={{ color: 'rgba(255,255,255,0.85)' }}
-          >
-            PAUSED
-          </span>
+          <Play
+            size={36}
+            strokeWidth={1.75}
+            className="ml-1 fill-white/90 text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.8)] transition-transform duration-200 hover:scale-110"
+          />
         </button>
       )}
 
-      {/* Always-visible Speaker Volume On/Off + Pause Controls while Active */}
-      {phase !== 'idle' && (
-        <div className="absolute bottom-2.5 right-2.5 z-10 flex items-center gap-1.5">
-          {phase === 'playing' && (
-            <button
-              type="button"
-              onClick={handleTogglePause}
-              aria-label="Jeda video"
-              title="Jeda video"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center border bg-black/75 text-white transition-colors hover:bg-black/95"
-              style={{ borderColor: 'rgba(255,255,255,0.22)' }}
-            >
-              <Pause size={12} />
-            </button>
-          )}
+      {/* Simple Minimalist Bottom-Right Controls (no background, no border frame) */}
+      <div className="absolute bottom-3 right-3 z-10 flex items-center gap-3">
+        {phase === 'playing' && (
+          <button
+            type="button"
+            onClick={handleTogglePause}
+            aria-label="Jeda video"
+            title="Jeda video"
+            className="cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-transform hover:scale-110 hover:text-white"
+          >
+            <Pause size={18} strokeWidth={2} />
+          </button>
+        )}
+
+        {phase !== 'idle' && (
           <button
             type="button"
             onClick={handleToggleMute}
             aria-label={isMuted ? 'Nyalakan suara' : 'Bisukan suara'}
             title={
               isMuted
-                ? 'Volume OFF — klik untuk nyalakan (otomatis mute video lain)'
-                : 'Volume ON — klik untuk bisukan'
+                ? 'Suara mati — klik untuk nyalakan'
+                : 'Suara menyala — klik untuk bisukan'
             }
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 border px-2.5 font-mono text-[10px] uppercase tracking-wider transition-colors"
+            className="cursor-pointer drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-transform hover:scale-110"
             style={{
-              borderColor: !isMuted ? palette.accent : 'rgba(255,255,255,0.22)',
-              backgroundColor: !isMuted
-                ? 'rgba(10,10,10,0.88)'
-                : 'rgba(10,10,10,0.72)',
-              color: !isMuted ? palette.accent : 'rgba(255,255,255,0.78)',
+              color: !isMuted ? palette.accent : 'rgba(255,255,255,0.8)',
             }}
           >
-            {isMuted ? <VolumeX size={13} /> : <Volume2 size={13} />}
-            <span>{isMuted ? 'OFF' : 'ON'}</span>
+            {isMuted ? (
+              <VolumeX size={18} strokeWidth={2} />
+            ) : (
+              <Volume2 size={18} strokeWidth={2} />
+            )}
           </button>
-        </div>
-      )}
+        )}
+
+        {canSkip && (
+          <button
+            type="button"
+            onClick={handleSkipClick}
+            aria-label="Video selanjutnya"
+            title="Video selanjutnya"
+            className="cursor-pointer text-white/85 drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)] transition-transform hover:scale-110 hover:text-white"
+          >
+            <SkipForward size={18} strokeWidth={2} />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -286,6 +286,10 @@ export default function ArtSiteView({
   const [identitasMode, setIdentitasMode] =
     useState<IdentitasModeKey>('videos');
   const [unmutedVideoSlot, setUnmutedVideoSlot] = useState<number | null>(null);
+  const [playingVideoSlots, setPlayingVideoSlots] = useState<[boolean, boolean]>([
+    false,
+    false,
+  ]);
   const [videoSlots, setVideoSlots] = useState<[number, number]>([0, 1]);
   const [nextVideoSlot, setNextVideoSlot] = useState<0 | 1>(0);
   const [designSlots, setDesignSlots] = useState<[number, number]>([0, 1]);
@@ -1494,6 +1498,16 @@ export default function ArtSiteView({
                           )
                         }
                         onRequestUnmute={() => setUnmutedVideoSlot(slotI)}
+                        onPlayingChange={(playing) =>
+                          setPlayingVideoSlots((prev) => {
+                            if (prev[slotI] === playing) return prev;
+                            const next: [boolean, boolean] = [prev[0], prev[1]];
+                            next[slotI] = playing;
+                            return next;
+                          })
+                        }
+                        canSkip={identitasVideos.length > 2}
+                        onSkip={() => advanceVideoSlot(slotI === 0 ? 0 : 1)}
                         loopSingle={identitasVideos.length <= 2}
                         onEnded={() => {
                           if (identitasVideos.length > 2) {
@@ -1756,10 +1770,14 @@ export default function ArtSiteView({
                               setDragOverIdx(null);
                             }}
                             title={`Geser 0${markerSlot + 1} ke judul lain untuk mengganti layar ${markerSlot + 1}`}
-                            className="inline-flex shrink-0 cursor-grab select-none items-center rounded-none px-1.5 py-0.5 font-mono text-[10.5px] font-semibold leading-none tabular-nums active:cursor-grabbing"
+                            className="inline-flex shrink-0 cursor-grab select-none items-center rounded-none px-1.5 py-0.5 font-mono text-[10.5px] font-semibold leading-none tabular-nums transition-colors duration-200 active:cursor-grabbing"
                             style={{
-                              backgroundColor: palette.accent,
-                              color: palette.accentInk,
+                              backgroundColor: playingVideoSlots[markerSlot]
+                                ? palette.accent
+                                : '#3f3f46',
+                              color: playingVideoSlots[markerSlot]
+                                ? palette.accentInk
+                                : '#d4d4d8',
                             }}
                           >
                             0{markerSlot + 1}
