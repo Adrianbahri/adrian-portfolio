@@ -1,5 +1,7 @@
 'use client';
 
+import { loadPdfJs } from '@/lib/pdf-reader';
+import type { PDFDocumentLoadingTask } from 'pdfjs-dist';
 import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
@@ -121,27 +123,12 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
     // Disable body scroll when open
     document.body.style.overflow = 'hidden';
 
-    const loadPdfJs = async () => {
-      // @ts-ignore
-      if (window.pdfjsLib) return window.pdfjsLib;
-
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-        script.onload = () => {
-          // @ts-ignore
-          const pdfjs = window.pdfjsLib;
-          pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-          resolve(pdfjs);
-        };
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    };
+    let loadingTask: PDFDocumentLoadingTask | undefined;
 
     const extractPages = async () => {
       try {
         const pdfjs = await loadPdfJs();
+        if (!isMounted) return;
         // Resolve /api/assets/... directly to the public storage CDN to skip proxy latency & enable HTTP 206 Range streaming
         const baseUrl = (
           process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
@@ -152,7 +139,7 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
           ? `${baseUrl}/storage/v1/object/public/portfolio-assets/${pdfUrl.replace(/^\/api\/assets\//, '')}`
           : pdfUrl;
 
-        const loadingTask = pdfjs.getDocument({
+        loadingTask = pdfjs.getDocument({
           url: resolvedPdfUrl,
           rangeChunkSize: 262144, // 256KB chunks for fast page-1 streaming
           disableAutoFetch: true,
@@ -184,7 +171,7 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
           if (context) {
             canvas.height = viewport.height;
             canvas.width = viewport.width;
-            await page.render({ canvasContext: context, viewport }).promise;
+            await page.render({ canvas, canvasContext: context, viewport }).promise;
             pageImages.push(canvas.toDataURL('image/jpeg', 0.88));
             setProgress(Math.round((i / numPages) * 100));
             // Stream pages progressively starting from page 1 so large magazines open immediately
@@ -211,6 +198,7 @@ export default function FlipbookReader({ pdfUrl, title, onClose }: FlipbookReade
 
     return () => {
       isMounted = false;
+      void loadingTask?.destroy();
       document.body.style.overflow = 'auto';
     };
   }, [pdfUrl]);

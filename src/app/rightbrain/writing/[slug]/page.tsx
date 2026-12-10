@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { fetchPublicTable } from '@/lib/supabase';
+import { cache } from 'react';
+import { supabase } from '@/lib/supabase';
 import ArtWritingReader, {
   type CreativeArticleDetail,
 } from '@/components/ArtWritingReader';
@@ -82,30 +83,16 @@ const FALLBACK_CREATIVE_ARTICLES: Record<string, CreativeArticleDetail> = {
   },
 };
 
-async function getCreativeArticle(
+const getCreativeArticle = cache(async function getCreativeArticle(
   rawSlug: string
 ): Promise<CreativeArticleDetail | null> {
-  const slug = decodeURIComponent(rawSlug || '').trim();
+  const slug = rawSlug.trim();
+  const fallback = Object.hasOwn(FALLBACK_CREATIVE_ARTICLES, slug) ? FALLBACK_CREATIVE_ARTICLES[slug] : null;
   try {
-    // 1. Direct lightweight query by slug (no-store so newly imported articles never 404)
-    let rows = await fetchPublicTable<Record<string, any>>(
-      'articles',
-      `select=*&slug=eq.${encodeURIComponent(slug)}`,
-      { noStore: true }
-    );
-    // 2. Fallback to full list match by slug or id
-    if (rows.length === 0) {
-      rows = await fetchPublicTable<Record<string, any>>(
-        'articles',
-        'select=*&order=created_at.desc',
-        { noStore: true }
-      );
-    }
-    const match = rows.find(
-      (r) =>
-        String(r.slug || '').trim() === slug ||
-        String(r.id || '').trim() === slug
-    );
+    const { data, error } = await supabase.rpc('find_portfolio_article', { article_key: slug })
+      .abortSignal(AbortSignal.timeout(8000));
+    if (error) throw new Error('Article lookup unavailable.');
+    const match = data?.[0];
     if (match) {
       const tagsText = Array.isArray(match.tags)
         ? match.tags.join(' ')
@@ -138,11 +125,11 @@ async function getCreativeArticle(
       };
     }
   } catch (e) {
-    console.error('Error fetching creative article:', e);
+    if (!fallback) throw e;
   }
 
-  return FALLBACK_CREATIVE_ARTICLES[slug] || null;
-}
+  return fallback;
+});
 
 export async function generateMetadata({
   params,
@@ -167,5 +154,6 @@ export default async function ArtWritingDetailPage({
 }) {
   const { slug } = await params;
   const article = await getCreativeArticle(slug);
-  return <ArtWritingReader initialArticle={article} slug={slug} />;
+  if (!article) notFound();
+  return <ArtWritingReader article={article} />;
 }

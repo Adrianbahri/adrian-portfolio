@@ -3,7 +3,6 @@
 import { motion } from '@/lib/motion';
 import { useRef, useState } from 'react';
 import { ArrowUpRight, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { supabase } from '@/lib/supabase';
 import Link from 'next/link';
 import { useSiteSettings } from '@/hooks/useSiteSettings';
 
@@ -128,26 +127,18 @@ export default function ContactPage() {
     setLoading(true);
     
     try {
-      const { error } = await supabase
-        .from('messages')
-        .insert([{
-          name: formData.name.trim(),
-          email: formData.email.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim()
-        }]);
-
-      if (error) throw error;
-      
-      localStorage.setItem('last_message_sent', Date.now().toString());
-
-      // Send Email Notification (Background)
-      fetch('/api/contact', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      }).catch(err => console.error('Email notification error:', err));
-
+        body: JSON.stringify(formData),
+      });
+      if (response.status === 429) {
+        setCooldown(true);
+        setTimeout(() => setCooldown(false), 4000);
+        return;
+      }
+      if (!response.ok) throw new Error('Unable to send your message right now. Please try again.');
+      localStorage.setItem('last_message_sent', Date.now().toString());
       setSuccess(true);
       setFieldErrors({});
       setTouched({});
@@ -268,7 +259,7 @@ export default function ContactPage() {
                       type="text" 
                       autoComplete="name"
                       placeholder="Your name"
-                      value={formData.name}
+                      maxLength={120} value={formData.name}
                       onChange={(e) => handleFieldChange('name', e.target.value)}
                       onBlur={() => handleFieldBlur('name')}
                       aria-invalid={Boolean(fieldErrors.name)}
@@ -294,7 +285,7 @@ export default function ContactPage() {
                       type="email" 
                       autoComplete="email"
                       placeholder="you@example.com"
-                      value={formData.email}
+                      maxLength={254} value={formData.email}
                       onChange={(e) => handleFieldChange('email', e.target.value)}
                       onBlur={() => handleFieldBlur('email')}
                       aria-invalid={Boolean(fieldErrors.email)}
@@ -321,7 +312,7 @@ export default function ContactPage() {
                     required
                     type="text" 
                     placeholder="What should we talk about?"
-                    value={formData.subject}
+                    maxLength={200} value={formData.subject}
                     onChange={(e) => handleFieldChange('subject', e.target.value)}
                     onBlur={() => handleFieldBlur('subject')}
                     aria-invalid={Boolean(fieldErrors.subject)}
@@ -347,7 +338,7 @@ export default function ContactPage() {
                     required
                     rows={6}
                     placeholder="Tell me a little about the project or the idea."
-                    value={formData.message}
+                    maxLength={8000} value={formData.message}
                     onChange={(e) => handleFieldChange('message', e.target.value)}
                     onBlur={() => handleFieldBlur('message')}
                     aria-invalid={Boolean(fieldErrors.message)}

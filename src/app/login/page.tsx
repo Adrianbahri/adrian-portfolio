@@ -20,7 +20,7 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
 
-    const { error: authError } = await supabase.auth.signInWithPassword({
+    const { data, error: authError } = await supabase.auth.signInWithPassword({
       email: email.trim(),
       password,
     });
@@ -31,6 +31,12 @@ export default function LoginPage() {
       return;
     }
 
+    if (data.user?.app_metadata?.portfolio_admin !== true) {
+      await supabase.auth.signOut({ scope: 'local' });
+      setError('This account does not have administrator access.');
+      setLoading(false);
+      return;
+    }
     router.replace('/setting');
   };
 

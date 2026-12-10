@@ -1,5 +1,6 @@
 'use client';
 
+import { editorialHtml } from '@/lib/editorial-html';
 import { useState, useEffect } from 'react';
 import {
   Plus,
@@ -15,7 +16,8 @@ import {
 import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import DeleteModal from '@/components/Admin/DeleteModal';
 
 export default function AdminExperience() {
@@ -80,7 +82,7 @@ export default function AdminExperience() {
 
       if (editingId) { await supabase.from('experiences').update(payload).eq('id', editingId); }
       else { await supabase.from('experiences').insert([payload]); }
-      await purgeSystemCache();
+      await purgeSystemCache(['experiences']);
       setView('list');
       setEditingId(null);
       fetchExperiences();
@@ -98,7 +100,7 @@ export default function AdminExperience() {
     try {
       const { error } = await supabase.from('experiences').delete().eq('id', itemToDelete.id);
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['experiences']);
       setExperiences(prev => prev.filter(e => e.id !== itemToDelete.id));
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
@@ -372,7 +374,7 @@ export default function AdminExperience() {
 
               <div 
                 className="text-[13px] text-[#9a9a9a] line-clamp-2 leading-relaxed prose prose-invert prose-sm max-w-none mb-4"
-                dangerouslySetInnerHTML={{ __html: cleanDesc }}
+                dangerouslySetInnerHTML={{ __html: editorialHtml(cleanDesc) }}
               />
 
             {exp.points && exp.points.length > 0 && (

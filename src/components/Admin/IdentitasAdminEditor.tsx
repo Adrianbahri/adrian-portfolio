@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
-import { purgeSystemCache } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import {
   DEFAULT_IDENTITAS_SHOWCASE,
   getYouTubeId,
@@ -223,7 +223,7 @@ export function IdentitasAdminEditor() {
         { onConflict: 'key' }
       );
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['site_settings']);
       setNotice('Identitas Unhas (Baris 4) berhasil disimpan ke /art!');
     } catch (err: any) {
       alert('Gagal menyimpan: ' + err.message);

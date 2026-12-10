@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
-import { purgeSystemCache } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import { encodeGalleryMeta, parseGalleryMeta } from '@/lib/galleryMeta';
 import {
   Trash2,
@@ -73,7 +73,7 @@ export default function AdminGallery() {
       });
 
       await Promise.all(uploadPromises);
-      await purgeSystemCache();
+      await purgeSystemCache(['gallery']);
       fetchPhotos();
     } catch (err: any) {
       alert('Error: ' + err.message);
@@ -131,7 +131,7 @@ export default function AdminGallery() {
         .from('gallery')
         .insert([{ image_url: url }]);
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['gallery']);
       fetchPhotos();
       setIsMediaModalOpen(false);
     } catch (err: any) {
@@ -150,7 +150,7 @@ export default function AdminGallery() {
           .remove([`gallery/${path}`]);
       }
       await supabase.from('gallery').delete().eq('id', id);
-      await purgeSystemCache();
+      await purgeSystemCache(['gallery']);
       fetchPhotos();
     } catch (err: any) {
       alert('Error deleting: ' + err.message);
@@ -219,7 +219,7 @@ export default function AdminGallery() {
 
       if (error) throw error;
 
-      await purgeSystemCache();
+      await purgeSystemCache(['gallery']);
       await fetchPhotos();
       setEditing(null);
     } catch (err: any) {

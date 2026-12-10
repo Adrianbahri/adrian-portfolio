@@ -1,5 +1,6 @@
 "use client";
 
+import { editorialHtml } from '@/lib/editorial-html';
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { 
@@ -17,7 +18,8 @@ import {
 } from 'lucide-react';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import { organizationData as staticOrg, volunteerData as staticVolunteer } from '@/data/experience';
 import DeleteModal from '@/components/Admin/DeleteModal';
 import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
@@ -97,7 +99,7 @@ function AdminActivitiesContent() {
     try {
       const { error } = await supabase.from(table).delete().eq('id', itemToDelete.id);
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['organizations', 'volunteers']);
       if (activeTab === 'organizations') setOrgs(prev => prev.filter(o => o.id !== itemToDelete.id));
       else setVolunteers(prev => prev.filter(v => v.id !== itemToDelete.id));
       setIsDeleteModalOpen(false);
@@ -133,7 +135,7 @@ function AdminActivitiesContent() {
       
       if (result.error) throw result.error;
       
-      await purgeSystemCache();
+      await purgeSystemCache(['organizations', 'volunteers']);
       await fetchData(); // Refresh data
       setView('list');
       setEditingId(null);
@@ -279,7 +281,7 @@ function AdminActivitiesContent() {
 
             <div 
               className="text-[13px] text-[#9a9a9a] line-clamp-3 leading-relaxed prose prose-invert prose-sm max-w-none"
-              dangerouslySetInnerHTML={{ __html: item.desc || item.description }}
+              dangerouslySetInnerHTML={{ __html: editorialHtml(item.desc || item.description) }}
             />
           </div>
         ))}

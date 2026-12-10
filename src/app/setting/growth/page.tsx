@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
-import { purgeSystemCache } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import {
   DEFAULT_MEDIA_SHOWCASE,
   DEFAULT_ORG_BRANDING,
@@ -362,7 +362,7 @@ export default function AdminSocialGrowthPage() {
         );
 
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['site_settings']);
       setItems(cleaned);
       setStatusMsg({
         type: 'success',

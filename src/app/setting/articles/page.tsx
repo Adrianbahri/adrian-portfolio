@@ -19,7 +19,8 @@ import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
 import { articles as staticArticles } from '@/data/articles';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import DeleteModal from '@/components/Admin/DeleteModal';
 import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
 
@@ -97,8 +98,11 @@ export default function AdminArticles() {
     };
 
     try {
-      if (editingId) { await supabase.from('articles').update(payload).eq('id', editingId); }
-      else { await supabase.from('articles').insert([payload]); }
+      const { error } = editingId
+        ? await supabase.from('articles').update(payload).eq('id', editingId)
+        : await supabase.from('articles').insert([payload]);
+      if (error) throw error;
+      await purgeSystemCache(['articles']);
       setView('list');
       setEditingId(null);
       fetchArticles();
@@ -111,6 +115,7 @@ export default function AdminArticles() {
     try {
       const { error } = await supabase.from('articles').update({ content: textContent }).eq('id', activeArticle.id);
       if (error) throw error;
+      await purgeSystemCache(['articles']);
       setView('list');
       fetchArticles();
     } catch (err: any) { alert('Error: ' + err.message); }
@@ -127,6 +132,7 @@ export default function AdminArticles() {
     try {
       const { error } = await supabase.from('articles').delete().eq('id', itemToDelete.id);
       if (error) throw error;
+      await purgeSystemCache(['articles']);
       setDbArticles(prev => prev.filter(a => a.id !== itemToDelete.id));
       setIsDeleteModalOpen(false);
       setItemToDelete(null);

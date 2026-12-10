@@ -21,7 +21,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import { invalidateSiteSettingsCache } from '@/hooks/useSiteSettings';
 import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
 
@@ -336,7 +337,7 @@ export default function SettingOverviewPage() {
         );
       if (error) throw error;
       invalidateSiteSettingsCache();
-      purgeSystemCache().catch(() => {});
+      purgeSystemCache(['site_settings']).catch(() => {});
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Gagal menyimpan koleksi GIF';
       setMessage({ type: 'error', text: msg });
@@ -421,7 +422,7 @@ export default function SettingOverviewPage() {
         // ignore storage errors
       }
       invalidateSiteSettingsCache();
-      purgeSystemCache().catch(() => {});
+      purgeSystemCache(['site_settings']).catch(() => {});
     } catch (err: unknown) {
       const msg =
         err instanceof Error ? err.message : 'Gagal menyimpan Loading GIF';
@@ -521,7 +522,7 @@ export default function SettingOverviewPage() {
         .upsert(upsertData, { onConflict: 'key' });
 
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['site_settings']);
       setMessage({
         type: 'success',
         text: 'Bio narrative, profile & links saved!',

@@ -1,5 +1,7 @@
 'use client';
 
+import { loadPdfJs } from '@/lib/pdf-reader';
+import type { PDFDocumentLoadingTask } from 'pdfjs-dist';
 import { useEffect, useState } from 'react';
 import { Loader2, FileText } from 'lucide-react';
 
@@ -30,28 +32,13 @@ export default function PdfThumbnail({ pdfUrl, className }: PdfThumbnailProps) {
     setLoading(true);
     setError(false);
 
-    const loadPdfJs = async () => {
-      // @ts-ignore
-      if (window.pdfjsLib) return window.pdfjsLib;
-
-      return new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js';
-        script.onload = () => {
-          // @ts-ignore
-          const pdfjs = window.pdfjsLib;
-          pdfjs.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
-          resolve(pdfjs);
-        };
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-    };
+    let loadingTask: PDFDocumentLoadingTask | undefined;
 
     const renderThumbnail = async () => {
       try {
         const pdfjs = await loadPdfJs();
-        const loadingTask = pdfjs.getDocument(pdfUrl);
+        if (!isMounted) return;
+        loadingTask = pdfjs.getDocument({ url: pdfUrl });
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(1);
 
@@ -68,7 +55,7 @@ export default function PdfThumbnail({ pdfUrl, className }: PdfThumbnailProps) {
         canvas.width = viewport.width;
 
         const renderContext = {
-          canvasContext: context,
+          canvas, canvasContext: context,
           viewport: viewport,
         };
 
@@ -92,6 +79,7 @@ export default function PdfThumbnail({ pdfUrl, className }: PdfThumbnailProps) {
 
     return () => {
       isMounted = false;
+      void loadingTask?.destroy();
     };
   }, [pdfUrl]);
 

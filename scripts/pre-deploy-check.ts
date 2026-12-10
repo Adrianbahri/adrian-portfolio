@@ -1,104 +1,31 @@
 import { createClient } from '@supabase/supabase-js';
-import * as dotenv from 'dotenv';
-import { execSync } from 'child_process';
-import * as fs from 'fs';
-import * as path from 'path';
-import ws from 'ws';
-(global as any).WebSocket = ws;
+import { config } from 'dotenv';
+import { execFileSync } from 'node:child_process';
 
-dotenv.config({ path: '.env.local' });
+config({ path: '.env.local' });
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-async function runChecks() {
-  console.log('🚀 Starting Pre-Deployment Functional Validation...\n');
-
-  // 1. Check Environment Variables
-  console.log('📋 Checking Environment Variables...');
-  const requiredVars = [
-    'NEXT_PUBLIC_SUPABASE_URL',
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-    'RESEND_API_KEY'
-  ];
-
-  const missing = requiredVars.filter(v => !process.env[v]);
-  if (missing.length > 0) {
-    console.error(`❌ Missing environment variables: ${missing.join(', ')}`);
-    process.exit(1);
+async function checkDeployment() {
+  for (const name of ['NEXT_PUBLIC_SUPABASE_URL', 'NEXT_PUBLIC_SUPABASE_ANON_KEY']) {
+    if (!process.env[name]) throw new Error(`Missing ${name}`);
   }
-  console.log('✅ Environment variables look good.\n');
+  const backendUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!.trim().replace(/\/$/, '');
+  const bunBackend = backendUrl === 'https://api.dri4n.com';
+  if (!bunBackend && !process.env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('Missing SUPABASE_SERVICE_ROLE_KEY');
+  const mail = [process.env.RESEND_API_KEY, process.env.CONTACT_EMAIL_FROM, process.env.CONTACT_EMAIL_TO];
+  if (mail.some(Boolean) && !mail.every(Boolean)) throw new Error('Incomplete contact email configuration.');
 
-  // 2. Test Supabase Connectivity
-  console.log('🔗 Testing Supabase Connectivity...');
-  if (!supabaseUrl || !supabaseAnonKey) {
-    console.error('❌ Supabase credentials missing.');
-    process.exit(1);
+  const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  for (const table of ['projects', 'articles', 'achievements', 'experiences']) {
+    const { error } = await db.from(table).select('id', { head: true }).limit(1);
+    if (error) throw new Error(`Public table check failed for ${table}`);
   }
+  const { error, status } = await db.from('messages').select('id', { head: true }).limit(1);
+  if (bunBackend ? status !== 401 : error?.code !== '42501') throw new Error('Expected anonymous inbox access to be denied by the database grant.');
 
-  const supabase = createClient(supabaseUrl, supabaseAnonKey);
-  
-  const tables = ['projects', 'articles', 'achievements', 'experiences', 'messages'];
-  
-  for (const table of tables) {
-    const { data, error } = await supabase.from(table).select('*').limit(1);
-    if (error) {
-      console.error(`❌ Table "${table}" check failed:`, error.message);
-    } else {
-      console.log(`✅ Table "${table}" is accessible.`);
-    }
-  }
-  console.log('');
-
-  // 3. Functional CRUD Check (Test Message)
-  console.log('🧪 Running CRUD Functional Test (Messages)...');
-  const testMessage = {
-    name: 'System Test',
-    email: 'test@example.com',
-    subject: 'System Check',
-    message: 'Pre-deployment functional check.'
-  };
-
-  const { data: inserted, error: insertError } = await supabase
-    .from('messages')
-    .insert([testMessage])
-    .select();
-
-  if (insertError) {
-    console.warn('⚠️  CRUD Test (INSERT) failed (likely RLS):', insertError.message);
-    console.warn('   (Note: This is expected if RLS is active for anonymous inserts)');
-  } else {
-    console.log('✅ INSERT functional.');
-    const testId = inserted[0].id;
-    
-    const { error: deleteError } = await supabase
-      .from('messages')
-      .delete()
-      .eq('id', testId);
-
-    if (deleteError) {
-      console.warn('⚠️  CRUD Test (DELETE) failed:', deleteError.message);
-    } else {
-      console.log('✅ DELETE functional.');
-    }
-  }
-  console.log('');
-
-  // 4. Check for specific functional logic (messages/contact)
-  console.log('🏗️  Running Build Simulation (npm run build)...');
-  try {
-    console.log('   (This might take a minute...)');
-    execSync('npm run build', { stdio: 'inherit' });
-    console.log('\n✅ Build successful! No critical runtime or type errors.');
-  } catch (e) {
-    console.error('\n❌ Build failed! Please fix the errors before deploying.');
-    process.exit(1);
-  }
-
-  console.log('\n✨ ALL SYSTEMS GO! Your portfolio is ready for deployment. ✨');
+  execFileSync('npm', ['run', 'build'], { stdio: 'inherit' });
 }
 
-runChecks().catch(err => {
-  console.error('💥 Validation failed unexpectedly:', err);
-  process.exit(1);
+checkDeployment().catch(error => {
+  console.error(error.message);
+  process.exitCode = 1;
 });

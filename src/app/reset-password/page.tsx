@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useRef, Suspense } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -28,38 +28,29 @@ function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
+  const exchanged = useRef<string | null>(null);
+  const [recoveryUser, setRecoveryUser] = useState<string | null>(null);
+
   useEffect(() => {
-    const type = searchParams.get('type');
-    const code = searchParams.get('code');
-
-    if (
-      type === 'recovery' ||
-      code ||
-      window.location.hash.includes('access_token')
-    ) {
-      setMode('update');
-
-      if (window.location.hash.includes('access_token')) {
-        const hashParams = new URLSearchParams(
-          window.location.hash.substring(1)
-        );
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-
-        if (accessToken && refreshToken) {
-          supabase.auth
-            .setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken,
-            })
-            .catch((err) => {
-              console.error('Error setting session:', err);
-            });
-        }
-      } else {
-        supabase.auth.getSession();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY' && session) {
+        setRecoveryUser(session.user.id);
+        setMode('update');
       }
-    }
+    });
+    return () => subscription.unsubscribe();
+  }, [supabase.auth]);
+
+  useEffect(() => {
+    const code = searchParams.get('code');
+    if (!code || exchanged.current === code) return;
+    exchanged.current = code;
+    window.history.replaceState(null, '', '/reset-password');
+    void supabase.auth.exchangeCodeForSession(code).then(({ error }) => {
+      if (error) {
+        setError('Request a new reset link in this browser.');
+      }
+    });
   }, [searchParams, supabase.auth]);
 
   const handleRequestReset = async (e: React.FormEvent) => {
@@ -105,6 +96,13 @@ function ResetPasswordContent() {
       return;
     }
 
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!recoveryUser || user?.id !== recoveryUser) {
+      setError('Your recovery session expired. Request a new link.');
+      setMode('request');
+      setLoading(false);
+      return;
+    }
     const { error: updateError } = await supabase.auth.updateUser({
       password,
     });

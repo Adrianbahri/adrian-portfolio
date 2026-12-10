@@ -1,5 +1,6 @@
 'use client';
 
+import { editorialHtml } from '@/lib/editorial-html';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { supabase } from '@/lib/supabase';
@@ -160,7 +161,7 @@ export default function BlogDetailClient({
         <div
           className="dev-prose space-y-5 text-[15.5px] leading-[1.75] [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_h3]:mt-7 [&_h3]:mb-2 [&_h3]:text-[17px] [&_h3]:font-semibold [&_img]:my-6 [&_img]:w-full [&_img]:rounded-[12px] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2 [&_ol]:list-decimal [&_ol]:pl-5 [&_ol]:space-y-2 [&_blockquote]:border-l-2 [&_blockquote]:pl-4 [&_blockquote]:italic"
           style={{ color: 'var(--art-ink-soft)' }}
-          dangerouslySetInnerHTML={{ __html: formattedHtml }}
+          dangerouslySetInnerHTML={{ __html: editorialHtml(formattedHtml) }}
         />
       ) : (
         <p

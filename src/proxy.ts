@@ -1,12 +1,11 @@
-import { createServerClient, type CookieOptions } from '@supabase/ssr'
+import { verifyAdminRequest } from '@/lib/admin-request'
 import { NextResponse, type NextRequest } from 'next/server'
 import { isMaintenanceModeForHost, shouldBypassMaintenance } from '@/lib/maintenance'
-import { ART_SITE_URL, PRIMARY_DOMAIN, isArtHost, normalizeHost } from '@/lib/sites'
+import { ART_SITE_URL, isArtHost } from '@/lib/sites'
 
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
   const host = request.headers.get('host')
-  const normalizedHost = normalizeHost(host)
   const artSite = isArtHost(host)
 
   // 1. Maintenance Mode check (supports independent toggles for dri4n.com and art.dri4n.com)
@@ -42,85 +41,15 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.next()
   }
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-
-  if (!supabaseUrl || !supabaseAnonKey) {
-    if (pathname.startsWith('/setting')) {
-      return NextResponse.redirect(new URL('/login', request.url))
-    }
-    return NextResponse.next()
+  const access = await verifyAdminRequest(request)
+  if (pathname.startsWith('/setting') && !access.admin) {
+    return access.finish(NextResponse.redirect(new URL('/login', request.url)))
   }
-
-  let response = NextResponse.next({
-    request: {
-      headers: request.headers,
-    },
-  })
-
-  const supabase = createServerClient(
-    supabaseUrl,
-    supabaseAnonKey,
-    {
-      cookies: {
-        get(name: string) {
-          return request.cookies.get(name)?.value
-        },
-        set(name: string, value: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          response.cookies.set({
-            name,
-            value,
-            ...options,
-          })
-        },
-        remove(name: string, options: CookieOptions) {
-          request.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
-          response = NextResponse.next({
-            request: {
-              headers: request.headers,
-            },
-          })
-          response.cookies.set({
-            name,
-            value: '',
-            ...options,
-          })
-        },
-      },
-    }
-  )
-
-  const { data: { session } } = await supabase.auth.getSession()
-
-  // Protect /setting routes
-  if (pathname.startsWith('/setting')) {
-    if (!session) {
-      return NextResponse.redirect(new URL('/login', request.url))
-    }
+  if (pathname === '/login' && access.admin) {
+    return access.finish(NextResponse.redirect(new URL('/setting', request.url)))
   }
+  return access.finish(NextResponse.next({ request }))
 
-  // Redirect /login to /setting if already logged in
-  if (pathname === '/login') {
-    if (session) {
-      return NextResponse.redirect(new URL('/setting', request.url))
-    }
-  }
-
-  return response
 }
 
 export const config = {

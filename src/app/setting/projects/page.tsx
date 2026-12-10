@@ -26,7 +26,8 @@ import UnifiedEditorLayout from '@/components/UnifiedEditorLayout';
 import { projects as staticProjects } from '@/data/projects';
 import { supabase, uploadPortfolioAsset } from '@/lib/supabase';
 import { compressToWebP } from '@/lib/image';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import DeleteModal from '@/components/Admin/DeleteModal';
 import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
 
@@ -127,7 +128,7 @@ function AdminProjectsContent() {
     try {
       const { error } = await supabase.from('projects').delete().eq('id', itemToDelete.id);
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['projects']);
       setDbProjects(prev => prev.filter(p => p.id !== itemToDelete.id));
       setIsDeleteModalOpen(false);
       setItemToDelete(null);
@@ -176,7 +177,7 @@ function AdminProjectsContent() {
         alert('Warning: Update successful but no rows changed. Check RLS policies for "projects" table.');
       } else {
         await fetchProjects();
-        await purgeSystemCache();
+        await purgeSystemCache(['projects']);
         alert('Project successfully saved!');
         setView('list');
         setEditingId(null);
@@ -198,7 +199,7 @@ function AdminProjectsContent() {
         
       const { error } = await supabase.from('projects').update(updateData).eq('id', activeProject.id);
       if (error) throw error;
-      await purgeSystemCache();
+      await purgeSystemCache(['projects']);
       setView('list');
       fetchProjects();
     } catch (err: any) { alert('Error: ' + err.message); }

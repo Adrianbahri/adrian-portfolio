@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
-import { purgeSystemCache } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import {
   DEFAULT_ART_ABOUT,
   parseArtAboutConfig,
@@ -139,7 +139,7 @@ export default function AdminArtAboutPage() {
         );
       if (error) throw error;
 
-      await purgeSystemCache();
+      await purgeSystemCache(['site_settings', 'creative_categories']);
       setConfig(payload);
       setNotice('Halaman About (/art/about) berhasil disimpan!');
     } catch (err: any) {

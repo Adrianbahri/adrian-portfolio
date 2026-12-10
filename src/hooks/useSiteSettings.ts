@@ -1,3 +1,4 @@
+import { publicSettingKeys } from '@/lib/public-settings';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/lib/supabase';
 
@@ -57,7 +58,7 @@ export function useSiteSettings(initialSettings?: Record<string, string>) {
       try {
         if (!inflightPromise) {
           inflightPromise = Promise.resolve(
-            supabase.from('site_settings').select('key, value')
+            supabase.from('site_settings').select('key, value').in('key', publicSettingKeys)
           )
             .then(({ data, error }) => {
               if (error) throw error;

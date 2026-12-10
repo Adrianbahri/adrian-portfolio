@@ -1,5 +1,6 @@
 'use client';
 
+import { editorialHtml } from '@/lib/editorial-html';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { ArrowUpRight, GitBranch } from 'lucide-react';
@@ -264,7 +265,7 @@ export default function ProjectDetailClient({
         <div
           className="dev-prose space-y-5 text-[15.5px] leading-[1.75] [&_h2]:mt-10 [&_h2]:mb-3 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:tracking-[-0.01em] [&_img]:my-6 [&_img]:w-full [&_img]:rounded-[12px] [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-2"
           style={{ color: 'var(--art-ink-soft)' }}
-          dangerouslySetInnerHTML={{ __html: formattedHtml }}
+          dangerouslySetInnerHTML={{ __html: editorialHtml(formattedHtml) }}
         />
       )}
     </ShahriyarDetailShell>

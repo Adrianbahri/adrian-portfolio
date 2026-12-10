@@ -1,3 +1,4 @@
+import { publicSettingKeys } from './public-settings';
 import { createBrowserClient } from '@supabase/ssr';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
@@ -115,7 +116,8 @@ export async function fetchPublicTable<T = any>(
     .trim()
     .replace(/\/$/, '');
   const anonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
-  const url = `${baseUrl}/rest/v1/${table}?${query}`;
+  const filter = table === 'site_settings' ? `&key=in.(${publicSettingKeys.join(',')})` : '';
+  const url = `${baseUrl}/rest/v1/${table}?${query}${filter}`;
 
   try {
     const headers: Record<string, string> = {

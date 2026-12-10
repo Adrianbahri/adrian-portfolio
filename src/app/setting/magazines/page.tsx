@@ -14,7 +14,8 @@ import {
   Save,
   X
 } from 'lucide-react';
-import { cn, purgeSystemCache } from '@/lib/utils';
+import { cn } from '@/lib/utils';
+import { purgeSystemCache } from '@/lib/revalidate-content';
 import MediaLibraryModal from '@/components/Admin/MediaLibraryModal';
 import PdfThumbnail from '@/components/PdfThumbnail';
 
@@ -109,7 +110,7 @@ export default function AdminMagazines() {
       setFormData({ title: '', description: '', pdfUrl: '', category: 'Magazine' });
       setEditingId(null);
       await fetchMagazines();
-      await purgeSystemCache();
+      await purgeSystemCache(['magazines']);
       alert('Magazine / Print layout saved successfully!');
     } catch (err: any) {
       alert('Error saving magazine: ' + err.message);
@@ -141,7 +142,7 @@ export default function AdminMagazines() {
       const { error } = await supabase.from('magazines').delete().eq('id', id);
       if (error) throw error;
       await fetchMagazines();
-      await purgeSystemCache();
+      await purgeSystemCache(['magazines']);
     } catch (err: any) {
       alert('Delete failed: ' + err.message);
     } finally {
@@ -173,7 +174,7 @@ export default function AdminMagazines() {
       if (errorA || errorB) throw new Error('Order swap failed');
 
       await fetchMagazines();
-      await purgeSystemCache();
+      await purgeSystemCache(['magazines']);
     } catch (err: any) {
       alert('Sorting failed: ' + err.message);
     } finally {
@@ -214,7 +215,7 @@ export default function AdminMagazines() {
           .eq('id', magazines[i].id);
       }
       await fetchMagazines();
-      await purgeSystemCache();
+      await purgeSystemCache(['magazines']);
     } catch (err: any) {
       alert('Save order failed: ' + err.message);
     } finally {

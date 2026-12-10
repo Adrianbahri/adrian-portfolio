@@ -13,23 +13,9 @@ const MIME_BY_EXT: Record<string, string> = {
   pdf: 'application/pdf',
 };
 
-function resolveContentType(upstreamType: string | null, filePath: string): string {
-  const clean = upstreamType?.split(';')[0]?.trim().toLowerCase() || '';
-  if (
-    clean &&
-    clean !== 'application/octet-stream' &&
-    clean !== 'binary/octet-stream' &&
-    clean !== 'multipart/form-data'
-  ) {
-    return upstreamType!;
-  }
-  const ext = filePath.split('.').pop()?.toLowerCase() || '';
-  return MIME_BY_EXT[ext] || upstreamType || 'application/octet-stream';
-}
-
 async function proxyAsset(
   request: Request,
-  context: { params: any },
+  context: { params: Promise<{ path: string[] }> },
   method: 'GET' | 'HEAD'
 ) {
   try {
@@ -41,7 +27,10 @@ async function proxyAsset(
       return new Response('Not Found', { status: 404 });
     }
 
-    const fullPath = pathArray.join('/');
+    if (pathArray.some(segment => !segment || segment === '.' || segment === '..' || /[\\/\u0000-\u001f]/.test(segment))) {
+      return new Response('Invalid asset path', { status: 400 });
+    }
+    const fullPath = pathArray.map(encodeURIComponent).join('/');
     const supabaseUrl = (
       process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://api.dri4n.com'
     ).trim();
@@ -52,7 +41,8 @@ async function proxyAsset(
     // Redirect large binary assets (video & PDF) directly to the public storage CDN (api.dri4n.com + Cloudflare).
     // This avoids Vercel serverless payload/WAF issues on large files and enables native HTTP 206 Range streaming.
     const ext = fullPath.split('.').pop()?.toLowerCase() || '';
-    if (['mp4', 'm4v', 'webm', 'mov', 'pdf'].includes(ext)) {
+    if (['mp4', 'm4v', 'webm', 'mov', 'pdf'].includes(ext) &&
+        new URL(publicUrl).origin !== new URL(request.url).origin) {
       return new Response(null, {
         status: 307,
         headers: {
@@ -75,6 +65,7 @@ async function proxyAsset(
       method,
       headers: upstreamHeaders,
       cache: 'no-store',
+      redirect: 'error',
     });
 
     if (response.status === 416) {
@@ -89,10 +80,10 @@ async function proxyAsset(
     }
 
     // Retrieve & forward media streaming headers (Range / 206 required by Safari & iOS for <video>)
-    const contentType = resolveContentType(
-      response.headers.get('Content-Type'),
-      fullPath
-    );
+    const expected = Object.hasOwn(MIME_BY_EXT, ext) ? MIME_BY_EXT[ext] : undefined;
+    const reported = response.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase();
+    const generic = !reported || ['application/octet-stream', 'binary/octet-stream', 'multipart/form-data'].includes(reported);
+    const contentType = expected && (reported === expected || generic) ? expected : 'application/octet-stream';
     const contentLength = response.headers.get('Content-Length');
     const contentRange = response.headers.get('Content-Range');
     const acceptRanges = response.headers.get('Accept-Ranges') || 'bytes';
@@ -101,6 +92,9 @@ async function proxyAsset(
 
     const headers = new Headers();
     headers.set('Content-Type', contentType);
+    headers.set('X-Content-Type-Options', 'nosniff');
+    headers.set('Content-Security-Policy', "sandbox; default-src 'none'; style-src 'unsafe-inline'");
+    if (contentType === 'application/octet-stream') headers.set('Content-Disposition', 'attachment');
     headers.set('Accept-Ranges', acceptRanges);
     if (contentLength) headers.set('Content-Length', contentLength);
     if (contentRange) headers.set('Content-Range', contentRange);
@@ -108,23 +102,23 @@ async function proxyAsset(
     if (lastModified) headers.set('Last-Modified', lastModified);
     headers.set(
       'Cache-Control',
-      'public, max-age=31536000, s-maxage=31536000, stale-while-revalidate=86400, immutable'
+      'public, max-age=300, must-revalidate'
     );
 
     return new Response(method === 'HEAD' ? null : response.body, {
       status: response.status,
       headers,
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Asset Proxy Error:', error);
     return new Response('Internal Server Error', { status: 500 });
   }
 }
 
-export async function GET(request: Request, context: { params: any }) {
+export async function GET(request: Request, context: { params: Promise<{ path: string[] }> }) {
   return proxyAsset(request, context, 'GET');
 }
 
-export async function HEAD(request: Request, context: { params: any }) {
+export async function HEAD(request: Request, context: { params: Promise<{ path: string[] }> }) {
   return proxyAsset(request, context, 'HEAD');
 }

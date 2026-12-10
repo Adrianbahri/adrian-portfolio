@@ -394,9 +394,9 @@ async function refreshTopListsMonthlyIfDue(authHeaders: HeadersInit) {
   }
 }
 
-export async function GET() {
+async function fetchPlayback() {
   const cacheHeaders = {
-    'Cache-Control': 'no-store, max-age=0',
+    'Cache-Control': 'public, max-age=0, s-maxage=15',
   };
 
   loadMonthlyDiskCacheIfPresent();
@@ -452,6 +452,10 @@ export async function GET() {
         signal: AbortSignal.timeout(3500),
       });
 
+      if (nowRes.status === 429) {
+        const delay = Number(nowRes.headers.get('retry-after')) || 60;
+        playbackExpiresAt = Date.now() + Math.min(86400, Math.max(15, delay)) * 1000;
+      }
       if (nowRes.status === 200) {
         const nowData = (await nowRes.json()) as {
           is_playing?: boolean;
@@ -579,4 +583,21 @@ export async function GET() {
       { status: 200, headers: cacheHeaders }
     );
   }
+}
+
+let playbackExpiresAt = 0;
+let playback: Promise<Response> | undefined;
+
+export async function GET() {
+  if (!playback || Date.now() >= playbackExpiresAt) {
+    playbackExpiresAt = Infinity;
+    playback = fetchPlayback().then(response => {
+      if (playbackExpiresAt === Infinity) playbackExpiresAt = Date.now() + 15_000;
+      return response;
+    }).catch(error => {
+      playback = undefined;
+      throw error;
+    });
+  }
+  return (await playback).clone();
 }
